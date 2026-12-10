@@ -4,6 +4,7 @@ import {
   IconButton,
   MenuItem,
   Select,
+  Skeleton,
   Stack,
   Typography,
 } from "@mui/material";
@@ -22,6 +23,7 @@ function PaginationBar({
   onPageChange,
   onRowsPerPageChange,
   rowsPerPageOptions = [10, 15, 25, 50],
+  loading = false,
 }) {
   const computedTotalPages =
     totalPages !== undefined
@@ -63,10 +65,14 @@ function PaginationBar({
       }}
     >
       <Stack direction="row" alignItems="center" spacing={1.5} flexWrap="wrap">
-        <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-          Showing <strong>{start}</strong>–<strong>{end}</strong> of{" "}
-          <strong>{totalRecords}</strong> records
-        </Typography>
+        {loading ? (
+          <Skeleton variant="text" width={170} height={22} animation="wave" />
+        ) : (
+          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+            Showing <strong>{start}</strong>–<strong>{end}</strong> of{" "}
+            <strong>{totalRecords}</strong> records
+          </Typography>
+        )}
 
         {onRowsPerPageChange && (
           <Stack direction="row" alignItems="center" spacing={0.8}>
@@ -76,6 +82,7 @@ function PaginationBar({
             <Select
               size="small"
               value={rowsPerPage}
+              disabled={loading}
               onChange={(e) => onRowsPerPageChange(Number(e.target.value))}
               sx={{ fontSize: "0.82rem", height: 32 }}
             >
@@ -92,7 +99,7 @@ function PaginationBar({
       <Stack direction="row" alignItems="center" spacing={0.5} flexWrap="wrap">
         <IconButton
           size="small"
-          disabled={page <= 0}
+          disabled={loading || page <= 0}
           onClick={() => onPageChange(0)}
           aria-label="First page"
         >
@@ -100,7 +107,7 @@ function PaginationBar({
         </IconButton>
         <IconButton
           size="small"
-          disabled={page <= 0}
+          disabled={loading || page <= 0}
           onClick={() => onPageChange(page - 1)}
           aria-label="Previous page"
         >
@@ -114,6 +121,7 @@ function PaginationBar({
               key={p}
               component="button"
               type="button"
+              disabled={loading}
               onClick={() => onPageChange(p)}
               sx={{
                 minWidth: 32,
@@ -126,7 +134,8 @@ function PaginationBar({
                 color: isActive ? "#FFFFFF" : "#334155",
                 fontWeight: isActive ? 700 : 500,
                 fontSize: "0.82rem",
-                cursor: "pointer",
+                cursor: loading ? "not-allowed" : "pointer",
+                opacity: loading ? 0.6 : 1,
                 transition: "all 0.15s ease",
                 "&:hover": {
                   bgcolor: isActive ? "#233559" : "#F1F5F9",
@@ -140,7 +149,7 @@ function PaginationBar({
 
         <IconButton
           size="small"
-          disabled={page >= safeTotalPages - 1}
+          disabled={loading || page >= safeTotalPages - 1}
           onClick={() => onPageChange(page + 1)}
           aria-label="Next page"
         >
@@ -148,7 +157,7 @@ function PaginationBar({
         </IconButton>
         <IconButton
           size="small"
-          disabled={page >= safeTotalPages - 1}
+          disabled={loading || page >= safeTotalPages - 1}
           onClick={() => onPageChange(safeTotalPages - 1)}
           aria-label="Last page"
         >

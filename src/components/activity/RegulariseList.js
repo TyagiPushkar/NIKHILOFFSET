@@ -20,6 +20,7 @@ import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
 import { SRC_BASE_URL } from "../../routes/apiClient";
 import PaginationBar from "../common/PaginationBar";
+import TableSkeleton from "../common/TableSkeleton";
 
 const RegulariseList = () => {
     const { user } = useAuth();
@@ -30,6 +31,7 @@ const RegulariseList = () => {
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [anchorEl, setAnchorEl] = useState(null);
     const [selectedReg, setSelectedReg] = useState(null);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         fetchRegularisations();
@@ -37,6 +39,7 @@ const RegulariseList = () => {
 
     const fetchRegularisations = async () => {
         try {
+            setLoading(true);
             const params = { role: user.role, EmpId: user.emp_id };
             const response = await axios.get(`${SRC_BASE_URL}/attendance/get_regularise.php`, { params });
             if (response.data.success) {
@@ -48,6 +51,8 @@ const RegulariseList = () => {
         } catch (error) {
             setSnackbarMessage('Error fetching regularisations.');
             setOpenSnackbar(true);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -119,7 +124,14 @@ const RegulariseList = () => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {regularisations.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((reg) => (
+                        {loading ? (
+                            <TableSkeleton
+                                rows={rowsPerPage}
+                                columns={user.role === 'HR' ? 7 : 6}
+                                variant="mui"
+                            />
+                        ) : (
+                            regularisations.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((reg) => (
                             <TableRow key={reg.RegID}>
                                 <TableCell>{reg.EmpId}</TableCell>
                                 <TableCell>{new Date(reg.Date).toLocaleDateString()}</TableCell>
@@ -139,7 +151,8 @@ const RegulariseList = () => {
                                     </TableCell>
                                 )}
                             </TableRow>
-                        ))}
+                        ))
+                        )}
                     </TableBody>
                 </Table>
             </TableContainer>
@@ -147,6 +160,7 @@ const RegulariseList = () => {
                 page={page}
                 totalRecords={regularisations.length}
                 rowsPerPage={rowsPerPage}
+                loading={loading}
                 onPageChange={(newPage) => handleChangePage(null, newPage)}
                 onRowsPerPageChange={(newLimit) =>
                     handleChangeRowsPerPage({ target: { value: newLimit } })

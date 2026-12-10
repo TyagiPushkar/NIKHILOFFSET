@@ -16,6 +16,7 @@ import {
 } from "@mui/icons-material";
 import { clientsApi } from "../../routes/clients/clientsApi";
 import PaginationBar from "../common/PaginationBar";
+import TableSkeleton from "../common/TableSkeleton";
 import "./ClientList.css";
 
 function ClientList() {
@@ -37,6 +38,8 @@ function ClientList() {
 
   const fetchClients = useCallback(async () => {
     try {
+      setLoading(true);
+      setError("");
       const response = await clientsApi.getClients({
         page: page + 1,
         limit: rowsPerPage,
@@ -64,6 +67,7 @@ function ClientList() {
   }, [page, rowsPerPage, searchTerm]);
 
   useEffect(() => {
+    setLoading(true);
     const timer = setTimeout(() => {
       fetchClients();
     }, 250);
@@ -135,15 +139,6 @@ function ClientList() {
     }
     setSaving(false);
   };
-
-  if (loading) {
-    return (
-      <div className="loading-container">
-        <div className="spinner"></div>
-        <p>Loading Clients...</p>
-      </div>
-    );
-  }
 
   return (
     <Box className="tender-list-container" sx={{ p: { xs: 1.5, sm: 2.5 } }}>
@@ -231,7 +226,9 @@ function ClientList() {
           </thead>
 
           <tbody>
-            {currentRecords.length > 0 ? (
+            {loading ? (
+              <TableSkeleton rows={rowsPerPage} columns={6} variant="html" />
+            ) : currentRecords.length > 0 ? (
               currentRecords.map((client) => (
                 <tr key={client.ClientID}>
                   <td>{client.ClientID}</td>
@@ -263,6 +260,7 @@ function ClientList() {
         totalPages={totalPages}
         totalRecords={totalRecords}
         rowsPerPage={rowsPerPage}
+        loading={loading}
         onPageChange={(newPage) => handleChangePage(newPage)}
         onRowsPerPageChange={(newLimit) => {
           setRowsPerPage(newLimit);

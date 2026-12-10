@@ -9,7 +9,6 @@ import {
   Typography,
   Paper,
   Alert,
-  CircularProgress,
 } from "@mui/material";
 import {
   Search as SearchIcon,
@@ -20,6 +19,7 @@ import "./TenderList.css";
 import { menuApi } from "../../routes/menu/menuApi";
 import { taskApi } from "../../routes/task/taskApi";
 import PaginationBar from "../common/PaginationBar";
+import TableSkeleton from "../common/TableSkeleton";
 
 function TenderList() {
   const [records, setRecords] = useState([]);
@@ -100,6 +100,7 @@ function TenderList() {
   }, [page, rowsPerPage, searchTerm]);
 
   useEffect(() => {
+    setLoading(true);
     const timer = setTimeout(() => {
       fetchData();
     }, 250);
@@ -134,26 +135,6 @@ function TenderList() {
     setSearchTerm(e.target.value);
     setPage(0);
   };
-
-  if (loading && records.length === 0) {
-    return (
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          minHeight: 300,
-          gap: 1.5,
-        }}
-      >
-        <CircularProgress color="primary" />
-        <Typography variant="body2" color="text.secondary">
-          Loading job cards...
-        </Typography>
-      </Box>
-    );
-  }
 
   return (
     <Box className="tender-list-container" sx={{ p: { xs: 1.5, sm: 2.5 } }}>
@@ -240,7 +221,9 @@ function TenderList() {
             </tr>
           </thead>
           <tbody>
-            {records.length > 0 ? (
+            {loading ? (
+              <TableSkeleton rows={rowsPerPage} columns={2} variant="html" />
+            ) : records.length > 0 ? (
               records.map((record) => {
                 const nameEntry = record.chkData?.find(
                   (chk) => chk.ChkId === "5"
@@ -282,6 +265,7 @@ function TenderList() {
         totalPages={totalPages}
         totalRecords={totalRecords}
         rowsPerPage={rowsPerPage}
+        loading={loading}
         onPageChange={(newPage) => setPage(newPage)}
         onRowsPerPageChange={(newLimit) => {
           setRowsPerPage(newLimit);
