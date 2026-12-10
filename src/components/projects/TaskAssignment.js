@@ -27,6 +27,7 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker"
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider"
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns"
 import { styled } from "@mui/material/styles"
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const milestones = [
   {
@@ -124,7 +125,7 @@ export default function TaskAssignment() {
     setLoadingTasks(true)
     try {
       const response = await fetch(
-        `https://namami-infotech.com/NIKHILOFFSET/src/task/project_task.php?TenderNo=${tenderNo}`,
+        `${SRC_BASE_URL}/task/project_task.php?TenderNo=${tenderNo}`,
       )
       const data = await response.json()
 
@@ -205,7 +206,7 @@ const filterAvailableStations = () => {
 
   useEffect(() => {
     // Fetch stations
-    fetch(`https://namami-infotech.com/NIKHILOFFSET/src/tender/tender_stations.php?ActivityId=${ActivityId}`)
+    fetch(`${SRC_BASE_URL}/tender/tender_stations.php?ActivityId=${ActivityId}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.stations)) {
@@ -222,7 +223,7 @@ const filterAvailableStations = () => {
       .catch(() => setStations([]))
 
     // Fetch technicians
-    fetch("https://namami-infotech.com/NIKHILOFFSET/src/employee/list_employee.php?Tenent_Id=1")
+    fetch(`${SRC_BASE_URL}/employee/list_employee.php?Tenent_Id=1`)
   .then((res) => res.json())
   .then((data) => {
     if (data.success) {
@@ -273,7 +274,7 @@ const filterAvailableStations = () => {
         }
 
         try {
-          const response = await fetch("https://namami-infotech.com/NIKHILOFFSET/src/task/add_task.php", {
+          const response = await fetch(`${SRC_BASE_URL}/task/add_task.php`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

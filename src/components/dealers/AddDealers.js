@@ -5,6 +5,7 @@ import { Dialog, DialogActions, DialogContent, DialogTitle, Button, TextField, S
 import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
 import { useGeolocated } from 'react-geolocated';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function AddDealers({ open, onClose, onDealerAdded }) {
     const [dealerName, setDealerName] = useState('');
@@ -22,7 +23,7 @@ function AddDealers({ open, onClose, onDealerAdded }) {
 
     const handleSubmit = async () => {
         try {
-            const response = await axios.post('https://namami-infotech.com/NIKHILOFFSET/src/dealer/add_dealers.php', {
+            const response = await axios.post(`${SRC_BASE_URL}/dealer/add_dealers.php`, {
                 dealerName,
                 address,
                 contactInfo,

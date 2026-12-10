@@ -4,6 +4,7 @@ import {
     TextField, Button, Snackbar
 } from '@mui/material';
 import axios from 'axios';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const AddFeeStructureDialog = ({ open, onClose, onSuccess }) => {
     const [formData, setFormData] = useState({
@@ -37,7 +38,7 @@ const AddFeeStructureDialog = ({ open, onClose, onSuccess }) => {
         }
 
         try {
-            const res = await axios.post('https://namami-infotech.com/NIKHILOFFSET/src/fees/add_fee_structure.php', {
+            const res = await axios.post(`${SRC_BASE_URL}/fees/add_fee_structure.php`, {
                 ...formData,
                 installment: parseInt(installment),
                 tution_fees: parseInt(tution_fees),

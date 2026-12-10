@@ -1,6 +1,8 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
+import { employeeApi } from "../../routes/employee/employeeApi"
+import PaginationBar from "../common/PaginationBar"
 import {
   Table,
   TableBody,
@@ -61,10 +63,34 @@ function EmployeeList() {
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
 
-  // Fetch employees on component mount
+  const fetchEmployees = useCallback(async () => {
+    try {
+      setLoading(true)
+      setError("")
+
+      const { data } = await employeeApi.listEmployees({
+        Tenent_Id: user.tenent_id,
+      })
+
+      if (data.success) {
+        const list = data.data || []
+        setEmployees(list)
+      } else {
+        setEmployees([])
+        setError(data.message || "Failed to fetch employees")
+      }
+    } catch (error) {
+      console.error("Error fetching employees:", error)
+      setError("Failed to fetch employees. Please try again.")
+    } finally {
+      setLoading(false)
+    }
+  }, [user.tenent_id])
+
+  // Fetch employees on mount
   useEffect(() => {
     fetchEmployees()
-  }, [])
+  }, [fetchEmployees])
 
   // Clear messages after 5 seconds
   useEffect(() => {
@@ -76,35 +102,6 @@ function EmployeeList() {
       return () => clearTimeout(timer)
     }
   }, [error, success])
-
-  const fetchEmployees = async () => {
-    try {
-      setLoading(true)
-      setError("")
-
-      const response = await fetch(
-        `https://namami-infotech.com/NIKHILOFFSET/src/employee/list_employee.php?Tenent_Id=${user.tenent_id}`,
-      )
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-
-      const data = await response.json()
-      console.log("Employees response:", data)
-
-      if (data.success) {
-        setEmployees(data.data || [])
-      } else {
-        setError(data.message || "Failed to fetch employees")
-      }
-    } catch (error) {
-      console.error("Error fetching employees:", error)
-      setError("Failed to fetch employees. Please try again.")
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage)
@@ -202,26 +199,11 @@ function EmployeeList() {
 
     console.log("Submitting data:", submitData)
 
-    const url =
-      formMode === "add"
-        ? "https://namami-infotech.com/NIKHILOFFSET/src/employee/add_employee.php"
-        : "https://namami-infotech.com/NIKHILOFFSET/src/employee/edit_employee.php"
-
     try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(submitData),
-      })
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-
-      const result = await response.json()
-      console.log("Response:", result)
+      const { data: result } =
+        formMode === "add"
+          ? await employeeApi.addEmployee(submitData)
+          : await employeeApi.editEmployee(submitData)
 
       if (result.success) {
         setSuccess(`Employee ${formMode === "add" ? "added" : "updated"} successfully!`)
@@ -262,22 +244,10 @@ function EmployeeList() {
     try {
       const action = employee.IsActive ? "disable" : "enable"
 
-      const response = await fetch("https://namami-infotech.com/NIKHILOFFSET/src/employee/disable_employee.php", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          EmpId: employee.EmpId,
-          action: action,
-        }),
+      const { data: result } = await employeeApi.disableEmployee({
+        EmpId: employee.EmpId,
+        action: action,
       })
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-
-      const result = await response.json()
 
       if (result.success) {
         setSuccess(`Employee ${action}d successfully!`)
@@ -293,14 +263,22 @@ function EmployeeList() {
     }
   }
 
-  // Filter employees based on search term
   const filteredEmployees = employees.filter((employee) => {
-    const lowerCaseSearchTerm = searchTerm.toLowerCase()
-    return Object.keys(employee).some((key) => {
-      const value = employee[key]
-      return value != null && value.toString().toLowerCase().includes(lowerCaseSearchTerm)
-    })
+    if (!searchTerm.trim()) return true
+    const term = searchTerm.toLowerCase()
+    return (
+      employee.EmpId?.toLowerCase().includes(term) ||
+      employee.Name?.toLowerCase().includes(term) ||
+      employee.Mobile?.toLowerCase().includes(term) ||
+      employee.EmailId?.toLowerCase().includes(term) ||
+      employee.Role?.toLowerCase().includes(term)
+    )
   })
+
+  const paginatedEmployees = filteredEmployees.slice(
+    page * rowsPerPage,
+    page * rowsPerPage + rowsPerPage
+  )
 
   return (
     <div style={{ padding: "20px" }}>
@@ -321,10 +299,14 @@ function EmployeeList() {
         <Grid item xs={12} md={8}>
           <TextField
             fullWidth
+            size="small"
             variant="outlined"
             placeholder="Search employees..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value)
+              setPage(0)
+            }}
             InputProps={{
               startAdornment: <SearchIcon style={{ marginRight: "8px", color: "#666" }} />,
             }}
@@ -333,7 +315,8 @@ function EmployeeList() {
         <Grid item xs={12} md={4} style={{ textAlign: "right" }}>
           <Button
             variant="contained"
-            style={{ backgroundColor: "#344C7D", color: "white" }}
+            size="small"
+            style={{ backgroundColor: "#344C7D", color: "white", height: 40 }}
             startIcon={<AddIcon />}
             onClick={() => handleOpenForm("add")}
             disabled={loading}
@@ -377,9 +360,7 @@ function EmployeeList() {
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredEmployees
-                  .sort((a, b) => a.Name.localeCompare(b.Name))
-                  .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                paginatedEmployees
                   .map((employee) => (
                     <TableRow key={employee.EmpId} hover>
                       <TableCell style={{ fontWeight: "500" }}>{employee.EmpId}</TableCell>
@@ -428,14 +409,15 @@ function EmployeeList() {
         </TableContainer>
 
         {/* Pagination */}
-        <TablePagination
-          rowsPerPageOptions={[10, 25, 50]}
-          component="div"
-          count={filteredEmployees.length}
-          rowsPerPage={rowsPerPage}
+        <PaginationBar
           page={page}
-          onPageChange={handleChangePage}
-          onRowsPerPageChange={handleChangeRowsPerPage}
+          totalRecords={filteredEmployees.length}
+          rowsPerPage={rowsPerPage}
+          onPageChange={(newPage) => setPage(newPage)}
+          onRowsPerPageChange={(newLimit) => {
+            setRowsPerPage(newLimit)
+            setPage(0)
+          }}
         />
       </Box>
 

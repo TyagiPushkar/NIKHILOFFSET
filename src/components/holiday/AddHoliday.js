@@ -7,6 +7,7 @@ import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const courseOptions = ['BCA', 'B. Sc'];
 const semesterOptions = ['1', '2', '3', '4', '5', '6'];
@@ -38,7 +39,7 @@ function AddHoliday({ open, onClose, onHolidayAdded }) {
                 holidays
             };
 
-            const response = await axios.post('https://namami-infotech.com/NIKHILOFFSET/src/holiday/add_holiday.php', payload);
+            const response = await axios.post(`${SRC_BASE_URL}/holiday/add_holiday.php`, payload);
 
             if (response.data.success) {
                 onHolidayAdded();

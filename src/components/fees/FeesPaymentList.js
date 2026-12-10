@@ -8,6 +8,8 @@ import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 const FeesPaymentList = () => {
     const { user } = useAuth();
@@ -31,12 +33,12 @@ const FeesPaymentList = () => {
 
     const fetchLibraryTransactions = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/NIKHILOFFSET/src/students/get_student.php');
+            const response = await axios.get(`${SRC_BASE_URL}/students/get_student.php`);
             if (response.data.success) {
                 const students = response.data.data;
                 const enriched = await Promise.all(students.map(async student => {
                     try {
-                        const feeRes = await axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/fees/get_student_fee_structure.php?StudentId=${student.StudentID}`);
+                        const feeRes = await axios.get(`${SRC_BASE_URL}/fees/get_student_fee_structure.php?StudentId=${student.StudentID}`);
                         if (feeRes.data.success) {
                             const structure = feeRes.data.data;
 
@@ -162,20 +164,18 @@ const FeesPaymentList = () => {
                                 </TableRow>
                             ))}
                     </TableBody>
-                    <TableFooter>
-                        <TableRow>
-                            <TablePagination
-                                rowsPerPageOptions={[5, 10, 25]}
-                                count={filteredTransactions.length}
-                                rowsPerPage={rowsPerPage}
-                                page={page}
-                                onPageChange={handleChangePage}
-                                onRowsPerPageChange={handleChangeRowsPerPage}
-                            />
-                        </TableRow>
-                    </TableFooter>
                 </Table>
             </TableContainer>
+            <PaginationBar
+                page={page}
+                totalRecords={filteredTransactions.length}
+                rowsPerPage={rowsPerPage}
+                onPageChange={(newPage) => handleChangePage(null, newPage)}
+                onRowsPerPageChange={(newLimit) =>
+                    handleChangeRowsPerPage({ target: { value: newLimit } })
+                }
+                rowsPerPageOptions={[5, 10, 25]}
+            />
 
             <Snackbar
                 open={openSnackbar}

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import "./DraftList.css"; // You would need to create this CSS file
+import "./DraftList.css";
+import PaginationBar from "../common/PaginationBar"; // You would need to create this CSS file
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function DraftList() {
   const [tempRecords, setTempRecords] = useState([]);
@@ -17,7 +19,7 @@ function DraftList() {
     const fetchTempData = async () => {
       try {
         const response = await axios.get(
-          "https://namami-infotech.com/NIKHILOFFSET/src/menu/get_temp_draft.php?menuId=1",
+          `${SRC_BASE_URL}/menu/get_temp_draft.php?menuId=1`,
         );
         if (response.data.success) {
           setTempRecords(response.data.data);
@@ -195,55 +197,13 @@ function DraftList() {
         </table>
       </div>
 
-      <div className="pagination-container">
-        <div className="pagination">
-          <button 
-            className="pagination-button"
-            disabled={page === 0}
-            onClick={() => handleChangePage(page - 1)}
-          >
-            Previous
-          </button>
-          
-          <div className="page-numbers">
-            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-              // Logic to show pages around current page
-              let pageNum = page;
-              if (totalPages <= 5) {
-                pageNum = i;
-              } else if (page < 3) {
-                pageNum = i;
-              } else if (page > totalPages - 3) {
-                pageNum = totalPages - 5 + i;
-              } else {
-                pageNum = page - 2 + i;
-              }
-
-              return (
-                <button 
-                  key={pageNum} 
-                  className={`page-number ${pageNum === page ? 'active' : ''}`}
-                  onClick={() => handleChangePage(pageNum)}
-                >
-                  {pageNum + 1}
-                </button>
-              );
-            })}
-          </div>
-          
-          <button 
-            className="pagination-button"
-            disabled={page >= totalPages - 1}
-            onClick={() => handleChangePage(page + 1)}
-          >
-            Next
-          </button>
-        </div>
-        
-        <div className="page-info">
-          Showing {startIndex + 1} - {Math.min(endIndex, filteredRecords.length)} of {filteredRecords.length} records
-        </div>
-      </div>
+      <PaginationBar
+        page={page}
+        totalPages={totalPages}
+        totalRecords={filteredRecords.length}
+        rowsPerPage={rowsPerPage}
+        onPageChange={(newPage) => handleChangePage(newPage)}
+      />
 
       {/* Summary stats */}
       {/* <div className="stats-container">

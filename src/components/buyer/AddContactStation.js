@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function AddContactStation() {
     const navigate = useNavigate();
@@ -30,7 +31,7 @@ function AddContactStation() {
 
   useEffect(() => {
     axios
-      .get("https://namami-infotech.com/NIKHILOFFSET/src/buyer/buyer_list.php")
+      .get(`${SRC_BASE_URL}/buyer/buyer_list.php`)
       .then((res) => {
         if (res.data.success) {
           setBuyerData(res.data.data);
@@ -68,7 +69,7 @@ function AddContactStation() {
 
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/buyer/add_contact_station.php",
+        `${SRC_BASE_URL}/buyer/add_contact_station.php`,
         form
       );
 

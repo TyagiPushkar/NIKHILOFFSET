@@ -12,6 +12,7 @@ import {
   Alert,
 } from "@mui/material";
 import axios from "axios";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const PaymentDialog = ({ open, onClose, feeData, student  }) => {
   const [mode, setMode] = useState("Cash");
@@ -56,7 +57,7 @@ const PaymentDialog = ({ open, onClose, feeData, student  }) => {
 };
 
       const res = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/fees/add_fee_transaction.php",
+        `${SRC_BASE_URL}/fees/add_fee_transaction.php`,
         payload
       );
 

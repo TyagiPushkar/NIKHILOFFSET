@@ -3,6 +3,7 @@ import axios from "axios";
 import "./ProjectList.css";
 import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx"; 
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function ProjectList() {
   const [projects, setProjects] = useState([]);
@@ -17,7 +18,7 @@ function ProjectList() {
     const fetchProjects = async () => {
       try {
         const response = await axios.get(
-          "https://namami-infotech.com/NIKHILOFFSET/src/tender/sanchar_tender.php?menuId=1"
+          `${SRC_BASE_URL}/tender/sanchar_tender.php?menuId=1`
         );
         if (response.data.success) {
           setProjects(response.data.data);

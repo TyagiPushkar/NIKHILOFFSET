@@ -21,6 +21,7 @@ import {
   Autocomplete,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function LOAForm() {
   const [pages, setPages] = useState([]);
@@ -39,13 +40,13 @@ function LOAForm() {
     const fetchData = async () => {
       try {
         const menuRes = await axios.get(
-          "https://namami-infotech.com/NIKHILOFFSET/src/menu/get_menu.php",
+          `${SRC_BASE_URL}/menu/get_menu.php`,
         );
         const checkpointRes = await axios.get(
-          "https://namami-infotech.com/NIKHILOFFSET/src/menu/get_checkpoints.php",
+          `${SRC_BASE_URL}/menu/get_checkpoints.php`,
         );
         const typeRes = await axios.get(
-          "https://namami-infotech.com/NIKHILOFFSET/src/menu/get_types.php",
+          `${SRC_BASE_URL}/menu/get_types.php`,
         );
 
         const checkpointIds = menuRes.data.data[1].CheckpointId.split(";").map(
@@ -346,7 +347,7 @@ function LOAForm() {
 
         try {
           await axios.post(
-            "https://namami-infotech.com/NIKHILOFFSET/src/menu/add_transaction.php",
+            `${SRC_BASE_URL}/menu/add_transaction.php`,
             {
               menuId,
               ActivityId: activityId,
@@ -358,7 +359,7 @@ function LOAForm() {
 
           if (Object.keys(imageData).length > 0) {
             await axios.post(
-              "https://namami-infotech.com/NIKHILOFFSET/src/menu/add_image.php",
+              `${SRC_BASE_URL}/menu/add_image.php`,
               {
                 menuId,
                 ActivityId: activityId,

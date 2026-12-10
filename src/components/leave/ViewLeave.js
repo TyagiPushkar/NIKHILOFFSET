@@ -6,6 +6,8 @@ import {
 } from '@mui/material';
 import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 function ViewLeave() {
     const { user } = useAuth();
@@ -27,7 +29,7 @@ function ViewLeave() {
     useEffect(() => {
         const fetchEmployees = async () => {
             try {
-                const { data } = await axios.get('https://namami-infotech.com/NIKHILOFFSET/src/employee/list_employee.php', {
+                const { data } = await axios.get(`${SRC_BASE_URL}/employee/list_employee.php`, {
                     params: { Tenent_Id: user.tenent_id }
                 });
                 if (data.success) {
@@ -48,7 +50,7 @@ function ViewLeave() {
 
         const fetchLeaves = async () => {
             try {
-                const { data } = await axios.get('https://namami-infotech.com/NIKHILOFFSET/src/leave/get_leave.php?role=Teacher');
+                const { data } = await axios.get(`${SRC_BASE_URL}/leave/get_leave.php?role=Teacher`);
 
                 if (data.success) {
                     const filtered = data.data.filter(leave =>
@@ -123,23 +125,19 @@ function ViewLeave() {
                             );
                         })}
                     </TableBody>
-                    <TableFooter>
-                        <TableRow>
-                            <TablePagination
-                                count={leaves.length}
-                                page={page}
-                                rowsPerPage={rowsPerPage}
-                                onPageChange={(e, newPage) => setPage(newPage)}
-                                onRowsPerPageChange={(e) => {
-                                    setRowsPerPage(parseInt(e.target.value, 10));
-                                    setPage(0);
-                                }}
-                                rowsPerPageOptions={[5, 10, 25]}
-                            />
-                        </TableRow>
-                    </TableFooter>
                 </Table>
             </TableContainer>
+            <PaginationBar
+                page={page}
+                totalRecords={leaves.length}
+                rowsPerPage={rowsPerPage}
+                onPageChange={(newPage) => setPage(newPage)}
+                onRowsPerPageChange={(newLimit) => {
+                    setRowsPerPage(newLimit);
+                    setPage(0);
+                }}
+                rowsPerPageOptions={[5, 10, 25]}
+            />
         </Box>
     );
 }

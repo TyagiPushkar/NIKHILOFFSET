@@ -21,6 +21,7 @@ import {
   Autocomplete
 } from "@mui/material"
 import { useNavigate } from "react-router-dom"
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function AddMaterial() {
   const [pages, setPages] = useState([])
@@ -146,9 +147,9 @@ function AddMaterial() {
     const fetchData = async () => {
       setLoading(true)
       try {
-        const menuRes = await axios.get("https://namami-infotech.com/NIKHILOFFSET/src/menu/get_menu.php")
-        const checkpointRes = await axios.get("https://namami-infotech.com/NIKHILOFFSET/src/menu/get_checkpoints.php")
-        const typeRes = await axios.get("https://namami-infotech.com/NIKHILOFFSET/src/menu/get_types.php")
+        const menuRes = await axios.get(`${SRC_BASE_URL}/menu/get_menu.php`)
+        const checkpointRes = await axios.get(`${SRC_BASE_URL}/menu/get_checkpoints.php`)
+        const typeRes = await axios.get(`${SRC_BASE_URL}/menu/get_types.php`)
 
         const checkpointIds = menuRes.data.data[7].CheckpointId.split(";").map((p) =>
           p.split(",").map((id) => Number.parseInt(id)),
@@ -683,7 +684,7 @@ function AddMaterial() {
 
           // Submit text data only if there's something to submit
           if (Object.keys(textData).length > 0) {
-            await axios.post("https://namami-infotech.com/NIKHILOFFSET/src/menu/add_transaction.php", {
+            await axios.post(`${SRC_BASE_URL}/menu/add_transaction.php`, {
               menuId,
               ActivityId: activityId,
               LatLong: latLong,
@@ -693,7 +694,7 @@ function AddMaterial() {
 
           // Submit image data only if there's something to submit
           if (Object.keys(imageData).length > 0) {
-            await axios.post("https://namami-infotech.com/NIKHILOFFSET/src/menu/add_image.php", {
+            await axios.post(`${SRC_BASE_URL}/menu/add_image.php`, {
               menuId,
               ActivityId: activityId,
               LatLong: latLong,

@@ -25,6 +25,8 @@ import {
   Dialog, DialogTitle, DialogContent, DialogActions
 } from "@mui/material"
 import * as XLSX from "xlsx"; // Import the xlsx library
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 function BuyerList() {
   const [buyers, setBuyers] = useState([])
@@ -43,7 +45,7 @@ function BuyerList() {
     const fetchBuyerData = async () => {
       setLoading(true)
       try {
-        const response = await axios.get("https://namami-infotech.com/NIKHILOFFSET/src/buyer/buyer_list.php")
+        const response = await axios.get(`${SRC_BASE_URL}/buyer/buyer_list.php`)
         if (response.data.success) {
           setBuyers(response.data.data)
           setFilteredBuyers(response.data.data)
@@ -152,7 +154,7 @@ function BuyerList() {
             sx={{ backgroundColor: "#344C7D" }}
             onClick={async () => {
               try {
-                const res = await axios.post("https://namami-infotech.com/NIKHILOFFSET/src/buyer/update_buyer.php", selectedBuyer)
+                const res = await axios.post(`${SRC_BASE_URL}/buyer/update_buyer.php`, selectedBuyer)
                 if (res.data.success) {
                   alert("Buyer updated successfully")
                   setEditDialogOpen(false)
@@ -300,26 +302,15 @@ function BuyerList() {
             </Table>
           </TableContainer>
 
-          <TablePagination
-            component="div"
-            count={filteredBuyers.length}
+          <PaginationBar
             page={page}
+            totalRecords={filteredBuyers.length}
             rowsPerPage={rowsPerPage}
-            onPageChange={handleChangePage}
-            onRowsPerPageChange={handleChangeRowsPerPage}
+            onPageChange={(newPage) => handleChangePage(null, newPage)}
+            onRowsPerPageChange={(newLimit) =>
+              handleChangeRowsPerPage({ target: { value: newLimit } })
+            }
             rowsPerPageOptions={[5, 10, 15, 25]}
-            sx={{
-              ".MuiTablePagination-selectIcon": {
-                color: "#344C7D",
-              },
-              ".MuiTablePagination-select": {
-                fontWeight: 500,
-              },
-              ".Mui-selected": {
-                backgroundColor: "#344C7D !important",
-                color: "white",
-              },
-            }}
           />
         </>
       )}       

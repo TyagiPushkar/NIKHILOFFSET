@@ -35,6 +35,7 @@ import {
   Visibility as VisibilityIcon,
   VisibilityOff as VisibilityOffIcon,
 } from "@mui/icons-material"
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 // Styled components for custom UI elements
 const ProfileCard = styled(Paper)(({ theme }) => ({
@@ -218,7 +219,7 @@ const UserProfile = () => {
     setSuccess("")
 
     try {
-      const response = await axios.post("https://namami-infotech.com/NIKHILOFFSET/src/auth/change_password.php", {
+      const response = await axios.post(`${SRC_BASE_URL}/auth/change_password.php`, {
         EmpId: user?.emp_id,
         currentPassword,
         newPassword,

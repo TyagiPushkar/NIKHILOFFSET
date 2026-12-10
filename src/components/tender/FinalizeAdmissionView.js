@@ -15,6 +15,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import SaveIcon from "@mui/icons-material/Save";
 import CloseIcon from "@mui/icons-material/Close";
 import axios from "axios";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const FinalizeAdmissionView = () => {
   const [formDataList, setFormDataList] = useState([]);
@@ -50,7 +51,7 @@ const FinalizeAdmissionView = () => {
       const fetchFeeStructure = async () => {
         try {
           const res = await axios.get(
-            "https://namami-infotech.com/NIKHILOFFSET/src/fees/get_fee_structure.php"
+            `${SRC_BASE_URL}/fees/get_fee_structure.php`
           );
 
           if (res.data.success && Array.isArray(res.data.data)) {
@@ -113,7 +114,7 @@ const FinalizeAdmissionView = () => {
     try {
       for (const data of formDataList) {
         await axios.post(
-          "https://namami-infotech.com/NIKHILOFFSET/src/fees/add_student_fee_structure.php",
+          `${SRC_BASE_URL}/fees/add_student_fee_structure.php`,
           data
         );
       }

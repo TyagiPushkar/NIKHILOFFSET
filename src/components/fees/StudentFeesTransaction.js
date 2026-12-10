@@ -23,6 +23,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import PaymentDialog from "./PaymentDialog";
 import TransactionDialog from "./TransactionDialog";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 const StudentFeesTransaction = () => {
   const { studentId } = useParams();
   const [studentData, setStudentData] = useState(null);
@@ -37,14 +38,14 @@ const StudentFeesTransaction = () => {
   const fetchStudentAndFees = async () => {
     try {
       const studentRes = await axios.get(
-        `https://namami-infotech.com/NIKHILOFFSET/src/students/get_student_id.php?StudentId=${studentId}`,
+        `${SRC_BASE_URL}/students/get_student_id.php?StudentId=${studentId}`,
       );
       if (studentRes.data.success && studentRes.data.data) {
         setStudentData(studentRes.data.data);
       }
 
       const feesRes = await axios.get(
-        `https://namami-infotech.com/NIKHILOFFSET/src/fees/get_student_fee_structure.php?StudentId=${studentId}`,
+        `${SRC_BASE_URL}/fees/get_student_fee_structure.php?StudentId=${studentId}`,
       );
       if (feesRes.data.success && feesRes.data.data) {
         setFeesData(feesRes.data.data);
@@ -59,7 +60,7 @@ const StudentFeesTransaction = () => {
   const fetchTransactionData = async (transactionId) => {
     try {
       const res = await axios.get(
-        `https://namami-infotech.com/NIKHILOFFSET/src/fees/get_fee_transaction.php?id=${transactionId}`,
+        `${SRC_BASE_URL}/fees/get_fee_transaction.php?id=${transactionId}`,
       );
       if (res.data.success && res.data.data) {
         setTransactionData(res.data.data);

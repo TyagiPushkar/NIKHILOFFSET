@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Dialog, DialogActions, DialogContent, DialogTitle, Button, TextField, MenuItem } from '@mui/material';
 import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function ApplyLeave({ open, onClose, onLeaveApplied }) {
     const { user } = useAuth();
@@ -26,7 +27,7 @@ function ApplyLeave({ open, onClose, onLeaveApplied }) {
     useEffect(() => {
         const fetchLeaveBalances = async () => {
             try {
-                const response = await axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/leave/balance_leave.php?empid=${user.emp_id}`);
+                const response = await axios.get(`${SRC_BASE_URL}/leave/balance_leave.php?empid=${user.emp_id}`);
                 if (response.data.success) {
                     const data = response.data.data;
                     const availableCategories = Object.keys(data)
@@ -58,7 +59,7 @@ function ApplyLeave({ open, onClose, onLeaveApplied }) {
         }
 
         try {
-            const response = await axios.post('https://namami-infotech.com/NIKHILOFFSET/src/leave/apply_leave.php', leaveDetails);
+            const response = await axios.post(`${SRC_BASE_URL}/leave/apply_leave.php`, leaveDetails);
             if (response.data.success) {
                 onLeaveApplied();
                 onClose();

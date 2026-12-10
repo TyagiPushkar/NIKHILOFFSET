@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Typography, useMediaQuery, Grid, Card, CardContent } from '@mui/material';
 import axios from 'axios';
 import ListBook from './ListBook';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function DashboardLib() {
     const isMobile = useMediaQuery('(max-width:600px)');
@@ -14,7 +15,7 @@ function DashboardLib() {
 
     const fetchDashboardData = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/NIKHILOFFSET/src/library/library_dash.php');
+            const response = await axios.get(`${SRC_BASE_URL}/library/library_dash.php`);
             if (response.data.success) {
                 setDashboardData(response.data.data);
             }

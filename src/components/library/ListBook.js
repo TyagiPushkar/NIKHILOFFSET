@@ -6,6 +6,8 @@ import {
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import axios from 'axios';
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 function ListBook({ setView, defaultStatusFilter = '' }) {
     const [books, setBooks] = useState([]);
@@ -26,7 +28,7 @@ function ListBook({ setView, defaultStatusFilter = '' }) {
 
     const fetchBooks = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/NIKHILOFFSET/src/library/list_book.php');
+            const response = await axios.get(`${SRC_BASE_URL}/library/list_book.php`);
             if (response.data.success) {
                 setBooks(response.data.data);
                 
@@ -128,13 +130,14 @@ function ListBook({ setView, defaultStatusFilter = '' }) {
                             </TableBody>
                         </Table>
                     </TableContainer>
-                    <TablePagination
-                        component="div"
-                        count={filteredBooks.length}
+                    <PaginationBar
                         page={page}
-                        onPageChange={handleChangePage}
+                        totalRecords={filteredBooks.length}
                         rowsPerPage={rowsPerPage}
-                        onRowsPerPageChange={handleChangeRowsPerPage}
+                        onPageChange={(newPage) => handleChangePage(null, newPage)}
+                        onRowsPerPageChange={(newLimit) =>
+                            handleChangeRowsPerPage({ target: { value: newLimit } })
+                        }
                         rowsPerPageOptions={[5, 10, 25, 50]}
                     />
                 </Paper>

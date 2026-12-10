@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, TablePagination, Typography, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 function CheckpointList() {
     const [checkpoints, setCheckpoints] = useState([]);
@@ -11,7 +13,7 @@ function CheckpointList() {
     // Fetch checkpoint data from API
     const fetchCheckpoints = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/NIKHILOFFSET/src/menu/get_checkpoints.php');
+            const response = await axios.get(`${SRC_BASE_URL}/menu/get_checkpoints.php`);
             if (response.data.success) {
                 setCheckpoints(response.data.data);
             } else {
@@ -78,13 +80,14 @@ function CheckpointList() {
                     </TableBody>
                 </Table>
             </TableContainer>
-            <TablePagination
-                component="div"
-                count={checkpoints.length}
+            <PaginationBar
                 page={page}
-                onPageChange={handleChangePage}
+                totalRecords={checkpoints.length}
                 rowsPerPage={rowsPerPage}
-                onRowsPerPageChange={handleChangeRowsPerPage}
+                onPageChange={(newPage) => handleChangePage(null, newPage)}
+                onRowsPerPageChange={(newLimit) =>
+                    handleChangeRowsPerPage({ target: { value: newLimit } })
+                }
                 rowsPerPageOptions={[5, 10, 25]}
             />
         </div>

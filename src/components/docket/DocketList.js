@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Typography, CircularProgress, TablePagination } from '@mui/material';
 import axios from 'axios';
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 function DocketList() {
     const [menu, setMenu] = useState(null);
@@ -16,15 +18,15 @@ function DocketList() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const menuResponse = await axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/menu/get_menu.php`);
+                const menuResponse = await axios.get(`${SRC_BASE_URL}/menu/get_menu.php`);
                 const menuData = menuResponse.data.data[0];
                 setMenu(menuData);
 
-                const checkpointsResponse = await axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/menu/get_checkpoints.php`);
+                const checkpointsResponse = await axios.get(`${SRC_BASE_URL}/menu/get_checkpoints.php`);
                 const filteredCheckpoints = checkpointsResponse.data.data.filter(cp => menuData.CheckpointId.split(',').includes(cp.CheckpointId.toString()));
                 setCheckpoints(filteredCheckpoints);
 
-                const transactionResponse = await axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/menu/get_transaction.php?menuId=${menuData.MenuId}`);
+                const transactionResponse = await axios.get(`${SRC_BASE_URL}/menu/get_transaction.php?menuId=${menuData.MenuId}`);
                 setTransactions(transactionResponse.data.data);
             } catch (err) {
                 setError('Failed to fetch data');
@@ -74,13 +76,14 @@ function DocketList() {
             </TableContainer>
 
             {/* Pagination Component */}
-            <TablePagination
-                component="div"
-                count={transactions.length}
+            <PaginationBar
                 page={page}
+                totalRecords={transactions.length}
                 rowsPerPage={rowsPerPage}
-                onPageChange={handleChangePage}
-                onRowsPerPageChange={handleChangeRowsPerPage}
+                onPageChange={(newPage) => handleChangePage(null, newPage)}
+                onRowsPerPageChange={(newLimit) =>
+                    handleChangeRowsPerPage({ target: { value: newLimit } })
+                }
                 rowsPerPageOptions={[5, 10, 15]}
             />
         </div>

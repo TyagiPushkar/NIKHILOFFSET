@@ -18,6 +18,7 @@ import { saveAs } from 'file-saver';
 import GetAppIcon from '@mui/icons-material/GetApp';
 import AttendanceReport from './AttendanceReport';
 import SalaryList from '../employee/SalaryList';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 // import SalarySlip from '../employee/SalarySlip';
 const VisitList = () => {
     const [employees, setEmployees] = useState([]);
@@ -30,7 +31,7 @@ const VisitList = () => {
     useEffect(() => {
         const fetchEmployees = async () => {
             try {
-                const response = await axios.get('https://namami-infotech.com/NIKHILOFFSET/src/employee/list_employee.php');
+                const response = await axios.get(`${SRC_BASE_URL}/employee/list_employee.php`);
                 if (response.data.success) {
                     setEmployees(response.data.data);
                 }
@@ -50,7 +51,7 @@ const VisitList = () => {
             setError('');
             try {
                 const response = await axios.get(
-                    `https://namami-infotech.com/NIKHILOFFSET/src/visit/get_visits_entry.php?role=HR`
+                    `${SRC_BASE_URL}/visit/get_visits_entry.php?role=HR`
                 );
                 if (response.data.success) {
                     const filteredVisits = response.data.data.filter((visit) => {

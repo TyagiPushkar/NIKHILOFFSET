@@ -16,6 +16,7 @@ import {
   Autocomplete,
 } from "@mui/material"
 import { LoadingButton } from "@mui/lab"
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const CreateTicketDialog = ({ open, onClose, onTicketCreated }) => {
   const [formData, setFormData] = useState({
@@ -46,8 +47,8 @@ const CreateTicketDialog = ({ open, onClose, onTicketCreated }) => {
       
       // Fetch technicians
       const [techResponse, stationResponse] = await Promise.all([
-        fetch("https://namami-infotech.com/NIKHILOFFSET/src/employee/list_employee.php?Tenent_Id=1"),
-        fetch("https://namami-infotech.com/NIKHILOFFSET/src/buyer/buyer_list.php")
+        fetch(`${SRC_BASE_URL}/employee/list_employee.php?Tenent_Id=1`),
+        fetch(`${SRC_BASE_URL}/buyer/buyer_list.php`)
       ])
 
       const [techData, stationData] = await Promise.all([
@@ -121,7 +122,7 @@ const CreateTicketDialog = ({ open, onClose, onTicketCreated }) => {
       formDataToSend.append("ContactNumber", formData.contactNumber)
       formDataToSend.append("LOA", formData.LOA)
 
-      const response = await fetch("https://namami-infotech.com/NIKHILOFFSET/src/support/create_ticket.php", {
+      const response = await fetch(`${SRC_BASE_URL}/support/create_ticket.php`, {
         method: "POST",
         body: formDataToSend,
       })

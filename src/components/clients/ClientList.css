@@ -29,13 +29,15 @@
 
 .search-container {
     position: relative;
+    flex: 1 1 220px;
+    max-width: 320px;
 }
 
 .search-input {
     padding: 10px 15px;
     border: 1px solid #ddd;
     border-radius: 4px;
-    width: 300px;
+    width: 100%;
     font-size: 14px;
     padding-right: 40px;
 }

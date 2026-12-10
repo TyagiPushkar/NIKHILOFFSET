@@ -16,6 +16,7 @@ import axios from 'axios';
 import { saveAs } from 'file-saver';
 import GetAppIcon from '@mui/icons-material/GetApp';
 import { useAuth } from '../auth/AuthContext';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const AttendanceReport = () => {
     const { user } = useAuth();
@@ -28,7 +29,7 @@ const AttendanceReport = () => {
     useEffect(() => {
         const fetchEmployees = async () => {
             try {
-                const response = await axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/employee/list_employee.php?Tenent_Id=${user.tenent_id}`);
+                const response = await axios.get(`${SRC_BASE_URL}/employee/list_employee.php?Tenent_Id=${user.tenent_id}`);
                 if (response.data.success) {
                     setEmployees(response.data.data);
                 }
@@ -39,7 +40,7 @@ const AttendanceReport = () => {
 
         const fetchAttendance = async () => {
             try {
-                const response = await axios.get('https://namami-infotech.com/NIKHILOFFSET/src/attendance/get_attendance.php');
+                const response = await axios.get(`${SRC_BASE_URL}/attendance/get_attendance.php`);
                 if (response.data.success) {
                     setAttendance(response.data.data);
                 }

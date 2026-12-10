@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./ClientList.css"; // optional css file
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function AddClient() {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ function AddClient() {
 
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/clients/clients.php",
+        `${SRC_BASE_URL}/clients/clients.php`,
         formData
       );
 

@@ -52,6 +52,7 @@ import {
 } from "@mui/icons-material"
 import { styled } from "@mui/material/styles"
 import { motion } from "framer-motion"
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const StyledCard = styled(Card)(({ theme }) => ({
   borderRadius: 16,
@@ -160,10 +161,10 @@ export default function StationPhaseTable() {
         setError(null)
 
         const [stationsResponse, tasksResponse, employeesResponse, completionDateResponse] = await Promise.all([
-          axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/tender/tender_stations.php?ActivityId=${ActivityId}`),
-          axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/task/project_task.php?TenderNo=${tenderNo}`),
-          axios.get("https://namami-infotech.com/NIKHILOFFSET/src/employee/list_employee.php?Tenent_Id=1"),
-          axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/task/project_complete.php?TenderNo=${tenderNo}`)
+          axios.get(`${SRC_BASE_URL}/tender/tender_stations.php?ActivityId=${ActivityId}`),
+          axios.get(`${SRC_BASE_URL}/task/project_task.php?TenderNo=${tenderNo}`),
+          axios.get(`${SRC_BASE_URL}/employee/list_employee.php?Tenent_Id=1`),
+          axios.get(`${SRC_BASE_URL}/task/project_complete.php?TenderNo=${tenderNo}`)
         ])
 
         if (stationsResponse.data.success) {
@@ -243,7 +244,7 @@ export default function StationPhaseTable() {
     setReassignLoading(true)
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/task/edit_task.php",
+        `${SRC_BASE_URL}/task/edit_task.php`,
         {
           TaskId: selectedTask.Id,
           EmpName: selectedEmployee.Name,

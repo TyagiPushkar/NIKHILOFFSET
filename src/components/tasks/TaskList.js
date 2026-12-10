@@ -3,8 +3,31 @@
 import React, { useMemo, useState } from "react";
 import useSWR, { mutate as globalMutate } from "swr";
 import axios from "axios";
+import {
+  Box,
+  Grid,
+  Paper,
+  TextField,
+  InputAdornment,
+  IconButton,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Button,
+  Chip,
+  Typography,
+  Stack,
+} from "@mui/material";
+import {
+  Search as SearchIcon,
+  Close as CloseIcon,
+  FilterAltOff as ClearFilterIcon,
+} from "@mui/icons-material";
 import AuditDetails from "./audit-details.js";
+import PaginationBar from "../common/PaginationBar";
 import "./TaskList.css";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const fetcher = async (url) => {
   const res = await axios.get(url);
@@ -25,7 +48,7 @@ export default function TaskList() {
     isLoading,
     error: tasksErr,
   } = useSWR(
-    "https://namami-infotech.com/NIKHILOFFSET/src/task/get_task.php",
+    `${SRC_BASE_URL}/task/get_task.php`,
     fetcher
   );
 
@@ -229,7 +252,7 @@ export default function TaskList() {
       for (const payload of payloads) {
         try {
           const res = await axios.post(
-            "https://namami-infotech.com/NIKHILOFFSET/src/task/task_action.php",
+            `${SRC_BASE_URL}/task/task_action.php`,
             payload,
             {
               headers: { "Content-Type": "application/json" },
@@ -245,7 +268,7 @@ export default function TaskList() {
 
       if (response?.data?.success) {
         await globalMutate(
-          "https://namami-infotech.com/NIKHILOFFSET/src/task/get_task.php"
+          `${SRC_BASE_URL}/task/get_task.php`
         );
       } else {
         setError(`Failed to update task: ${lastError || "Unknown error"}`);
@@ -285,7 +308,7 @@ export default function TaskList() {
             className="clear-error-button"
             onClick={() =>
               globalMutate(
-                "https://namami-infotech.com/NIKHILOFFSET/src/task/get_task.php"
+                `${SRC_BASE_URL}/task/get_task.php`
               )
             }
           >
@@ -298,89 +321,113 @@ export default function TaskList() {
 
   return (
     <div className="task-list-container">
-      <div className="task-list-header">
-        <h2 className="task-list-title">Task List</h2>
+      <Box sx={{ mb: 2.5 }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: "#0F172A", mb: 2 }}>
+          Task List
+        </Typography>
 
-        <div className="filters-container">
-          {/* Global Search Bar */}
-          <div className="filter-group">
-            <label htmlFor="global-search" className="filter-label">
-              Search Tasks
-            </label>
-            <div className="search-container">
-              <input
-                id="global-search"
-                type="text"
+        <Paper elevation={1} sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2.5 }}>
+          <Grid container spacing={2} alignItems="center">
+            <Grid item xs={12} md={5}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Search Tasks"
                 placeholder="Search by Job Card, Client, Milestone, Status..."
                 value={searchQuery}
                 onChange={handleSearch}
-                className="search-input"
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" color="action" />
+                    </InputAdornment>
+                  ),
+                  endAdornment: searchQuery ? (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        onClick={() => setSearchQuery("")}
+                        title="Clear search"
+                      >
+                        <CloseIcon fontSize="small" />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : null,
+                }}
               />
-              {searchQuery && (
-                <button
-                  className="search-clear-button"
-                  onClick={() => setSearchQuery("")}
-                  title="Clear search"
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={4}>
+              <FormControl fullWidth size="small">
+                <InputLabel id="milestone-filter-label">Filter by Milestone</InputLabel>
+                <Select
+                  labelId="milestone-filter-label"
+                  id="milestone-filter"
+                  label="Filter by Milestone"
+                  value={selectedMilestone}
+                  onChange={handleMilestoneFilter}
                 >
-                  ×
-                </button>
-              )}
-            </div>
-          </div>
+                  <MenuItem value="all">
+                    All Milestones ({distinctMilestones.length})
+                  </MenuItem>
+                  {distinctMilestones.map((milestone, index) => (
+                    <MenuItem key={`${milestone}-${index}`} value={milestone}>
+                      {milestone}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
 
-          <div className="filter-group">
-            <label htmlFor="milestone-filter" className="filter-label">
-              Filter by Milestone
-            </label>
-            <select
-              id="milestone-filter"
-              value={selectedMilestone}
-              onChange={handleMilestoneFilter}
-              className="milestone-filter-select"
-            >
-              <option value="all">
-                All Milestones ({distinctMilestones.length})
-              </option>
-              {distinctMilestones.map((milestone, index) => (
-                <option key={`${milestone}-${index}`} value={milestone}>
-                  {milestone}
-                </option>
-              ))}
-            </select>
-          </div>
+            <Grid item xs={12} sm={6} md={3}>
+              <Button
+                fullWidth
+                variant="outlined"
+                color="inherit"
+                startIcon={<ClearFilterIcon />}
+                onClick={clearFilters}
+                disabled={selectedMilestone === "all" && !searchQuery}
+                sx={{ height: 40, borderColor: "#CBD5E1", color: "#334155" }}
+              >
+                Clear All Filters
+              </Button>
+            </Grid>
+          </Grid>
 
-          <div className="filter-group">
-            <label className="filter-label invisible">Actions</label>
-            <button
-              onClick={clearFilters}
-              className="clear-filters-button"
-              disabled={selectedMilestone === "all" && !searchQuery}
-            >
-              Clear All Filters
-            </button>
-          </div>
-
-          <div className="filter-stats">
-            <span className="filter-count">
-              Showing {filteredTasks.length} of{" "}
-              {
-                tasks.filter((t) => t.status?.toLowerCase() !== "complete")
-                  .length
-              }{" "}
-              active tasks
-             
-            </span>
-            {(selectedMilestone !== "all" || searchQuery) && (
-              <span className="filter-badge">
-                {selectedMilestone !== "all" &&
-                  `Milestone: ${selectedMilestone}`}
-                {selectedMilestone !== "all" && searchQuery && " | "}
-                {searchQuery && `Search: "${searchQuery}"`}
-              </span>
+          <Stack
+            direction="row"
+            spacing={1}
+            alignItems="center"
+            flexWrap="wrap"
+            useFlexGap
+            sx={{ mt: 1.5, pt: 1.5, borderTop: "1px solid #E2E8F0" }}
+          >
+            <Chip
+              size="small"
+              label={`Showing ${filteredTasks.length} of ${
+                tasks.filter((t) => t.status?.toLowerCase() !== "complete").length
+              } active tasks`}
+              sx={{ bgcolor: "#F1F5F9", color: "#334155", fontWeight: 600 }}
+            />
+            {selectedMilestone !== "all" && (
+              <Chip
+                size="small"
+                color="primary"
+                variant="outlined"
+                label={`Milestone: ${selectedMilestone}`}
+              />
             )}
-          </div>
-        </div>
-      </div>
+            {searchQuery && (
+              <Chip
+                size="small"
+                color="secondary"
+                variant="outlined"
+                label={`Search: "${searchQuery}"`}
+              />
+            )}
+          </Stack>
+        </Paper>
+      </Box>
 
       {error && (
         <div className="error-message">
@@ -561,36 +608,14 @@ export default function TaskList() {
         </table>
       </div>
 
-      <div className="pagination">
-        <button
-          className="pagination-button"
-          disabled={page === 0}
-          onClick={() => handleChangePage(page - 1)}
-        >
-          Previous
-        </button>
-        <span className="page-info">
-          Page {page + 1} of {totalPages}
-        </span>
-        <button
-          className="pagination-button"
-          disabled={page >= totalPages - 1}
-          onClick={() => handleChangePage(page + 1)}
-        >
-          Next
-        </button>
-
-        <select
-          value={rowsPerPage}
-          onChange={(e) => handleRowsPerPage(Number(e.target.value))}
-          className="rows-per-page-select"
-        >
-          <option value={10}>10 per page</option>
-          <option value={15}>15 per page</option>
-          <option value={20}>20 per page</option>
-          <option value={50}>50 per page</option>
-        </select>
-      </div>
+      <PaginationBar
+        page={page}
+        totalPages={totalPages}
+        totalRecords={filteredTasks.length}
+        rowsPerPage={rowsPerPage}
+        onPageChange={(newPage) => handleChangePage(newPage)}
+        onRowsPerPageChange={(newLimit) => handleRowsPerPage(newLimit)}
+      />
     </div>
   );
 }

@@ -21,11 +21,13 @@ import {
   Autocomplete,
 } from "@mui/material";
 import { Search, Filter, Download } from "lucide-react";
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 const ATTENDANCE_API_URL =
-  "https://namami-infotech.com/NIKHILOFFSET/src/attendance/get_employee_attendance.php";
+  `${SRC_BASE_URL}/attendance/get_employee_attendance.php`;
 const EMPLOYEE_API_URL =
-  "https://namami-infotech.com/NIKHILOFFSET/src/employee/list_employee.php";
+  `${SRC_BASE_URL}/employee/list_employee.php`;
 const ROWS_PER_PAGE_OPTIONS = [10, 25, 50, 100];
 const DEFAULT_ROWS_PER_PAGE = 25;
 
@@ -88,7 +90,7 @@ const calculateSundayHours = (workingHours, currentOT, inDate) => {
     // but also all working hours are counted as OT
     const workingTime = workingHours || "00:00:00";
     const existingOT = currentOT || "00:00:00";
-    
+
     // All working hours become additional OT on Sunday
     const totalOT = addTimes(workingTime, existingOT);
 
@@ -105,7 +107,7 @@ const calculateSundayHours = (workingHours, currentOT, inDate) => {
   const working = workingHours || "00:00:00";
   const overtime = currentOT || "00:00:00";
   const totalHours = addTimes(working, overtime);
-  
+
   return {
     working_hours: working,
     ot: overtime,
@@ -166,9 +168,8 @@ const OTReportList = () => {
       params.append("date", state.fromDate);
     }
 
-    return `${ATTENDANCE_API_URL}${
-      params.toString() ? `?${params.toString()}` : ""
-    }`;
+    return `${ATTENDANCE_API_URL}${params.toString() ? `?${params.toString()}` : ""
+      }`;
   }, [state.selectedEmployee, state.fromDate, state.toDate]);
 
   // Update active filters display
@@ -586,37 +587,9 @@ const OTReportList = () => {
         </Box>
       </Box>
 
-      {/* Active Filters */}
-      {state.activeFilters.length > 0 && (
-        <Box
-          sx={{
-            mb: 2,
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            flexWrap: "wrap",
-          }}
-        >
-          <Typography variant="body2" color="textSecondary">
-            Active Filters:
-          </Typography>
-          {state.activeFilters.map((filter, index) => (
-            <Chip
-              key={index}
-              label={filter}
-              onDelete={() => removeFilter(filter)}
-              size="small"
-              color="primary"
-              variant="outlined"
-            />
-          ))}
-          <Button size="small" onClick={resetFilters} color="error">
-            Clear All
-          </Button>
-        </Box>
-      )}
 
-      
+
+
 
       {/* Sunday OT Notice */}
       {otSummary.sundayRecords > 0 && (
@@ -660,8 +633,8 @@ const OTReportList = () => {
                 state.selectedEmployee === "all"
                   ? { EmpId: "all", Name: "All Employees" }
                   : state.employees.find(
-                      (emp) => emp.EmpId === state.selectedEmployee,
-                    ) || null
+                    (emp) => emp.EmpId === state.selectedEmployee,
+                  ) || null
               }
               onChange={(event, newValue) => {
                 handleEmployeeChange({
@@ -677,7 +650,14 @@ const OTReportList = () => {
           </Grid>
 
           <Grid item xs={12} md={6}>
-            <Box display="flex" gap={2} alignItems="center">
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: { xs: "column", sm: "row" },
+                gap: 1.5,
+                alignItems: { xs: "stretch", sm: "center" },
+              }}
+            >
               <TextField
                 label="From Date"
                 type="date"
@@ -687,7 +667,15 @@ const OTReportList = () => {
                 InputLabelProps={{ shrink: true }}
                 fullWidth
               />
-              <Typography variant="body2" color="textSecondary">
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{
+                  display: { xs: "none", sm: "block" },
+                  fontWeight: 500,
+                  flexShrink: 0,
+                }}
+              >
                 to
               </Typography>
               <TextField
@@ -699,17 +687,39 @@ const OTReportList = () => {
                 InputLabelProps={{ shrink: true }}
                 fullWidth
               />
+              <Button
+                size="small"
+                variant="outlined"
+                color="error"
+                onClick={resetFilters}
+                sx={{
+                  height: 40,
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                  px: 1.5,
+                  borderColor: "#FCA5A5",
+                  "&:hover": {
+                    backgroundColor: "#FEF2F2",
+                    borderColor: "#EF4444",
+                  },
+                }}
+              >
+                Clear All
+              </Button>
             </Box>
           </Grid>
 
           <Grid item xs={12} md={3}>
-            <Box display="flex" gap={2}>
+            <Box display="flex" gap={1.5}>
               <Button
                 variant="contained"
+                size="small"
                 onClick={applyFilters}
                 sx={{
+                  height: 40,
                   backgroundColor: "#344C7D",
-                  "&:hover": { backgroundColor: "#e08416" },
+                  color: "#ffffff",
+                  "&:hover": { backgroundColor: "#233559" },
                   flex: 1,
                 }}
               >
@@ -717,8 +727,19 @@ const OTReportList = () => {
               </Button>
               <Button
                 variant="outlined"
+                size="small"
                 onClick={resetFilters}
-                sx={{ flex: 1 }}
+                sx={{
+                  height: 40,
+                  borderColor: "#CBD5E1",
+                  color: "#334155",
+                  backgroundColor: "#ffffff",
+                  "&:hover": {
+                    backgroundColor: "#F1F5F9",
+                    borderColor: "#94A3B8",
+                  },
+                  flex: 1,
+                }}
               >
                 Reset
               </Button>
@@ -929,22 +950,15 @@ const OTReportList = () => {
         </Table>
       </TableContainer>
 
-      <TablePagination
-        component="div"
-        count={searchedRecords.length}
+      <PaginationBar
         page={state.page}
+        totalRecords={searchedRecords.length}
         rowsPerPage={state.rowsPerPage}
-        onPageChange={handleChangePage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
+        onPageChange={(newPage) => handleChangePage(null, newPage)}
+        onRowsPerPageChange={(newLimit) =>
+          handleChangeRowsPerPage({ target: { value: newLimit } })
+        }
         rowsPerPageOptions={ROWS_PER_PAGE_OPTIONS}
-        sx={{
-          ".MuiTablePagination-selectIcon": { color: "#344C7D" },
-          ".MuiTablePagination-select": { fontWeight: 500 },
-          ".Mui-selected": {
-            backgroundColor: "#344C7D !important",
-            color: "white",
-          },
-        }}
       />
     </Box>
   );

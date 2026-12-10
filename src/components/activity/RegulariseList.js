@@ -18,6 +18,8 @@ import {
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 const RegulariseList = () => {
     const { user } = useAuth();
@@ -36,7 +38,7 @@ const RegulariseList = () => {
     const fetchRegularisations = async () => {
         try {
             const params = { role: user.role, EmpId: user.emp_id };
-            const response = await axios.get('https://namami-infotech.com/NIKHILOFFSET/src/attendance/get_regularise.php', { params });
+            const response = await axios.get(`${SRC_BASE_URL}/attendance/get_regularise.php`, { params });
             if (response.data.success) {
                 setRegularisations(response.data.data);
             } else {
@@ -65,7 +67,7 @@ const RegulariseList = () => {
             const updateDate = new Date().toISOString().split('T')[0]; // Get today's date in YYYY-MM-DD format
             const updatedBy = user.emp_id; // Get EmpId from user object
 
-            const response = await axios.post('https://namami-infotech.com/NIKHILOFFSET/src/attendance/update_regularise.php', {
+            const response = await axios.post(`${SRC_BASE_URL}/attendance/update_regularise.php`, {
                 RegID: selectedReg.RegID,
                 Status: status,
                 UpdateDate: updateDate,
@@ -139,20 +141,18 @@ const RegulariseList = () => {
                             </TableRow>
                         ))}
                     </TableBody>
-                    <TableFooter>
-                        <TableRow>
-                            <TablePagination
-                                rowsPerPageOptions={[5, 10, 25]}
-                                count={regularisations.length}
-                                rowsPerPage={rowsPerPage}
-                                page={page}
-                                onPageChange={handleChangePage}
-                                onRowsPerPageChange={handleChangeRowsPerPage}
-                            />
-                        </TableRow>
-                    </TableFooter>
                 </Table>
             </TableContainer>
+            <PaginationBar
+                page={page}
+                totalRecords={regularisations.length}
+                rowsPerPage={rowsPerPage}
+                onPageChange={(newPage) => handleChangePage(null, newPage)}
+                onRowsPerPageChange={(newLimit) =>
+                    handleChangeRowsPerPage({ target: { value: newLimit } })
+                }
+                rowsPerPageOptions={[5, 10, 25]}
+            />
             <Snackbar
                 open={openSnackbar}
                 autoHideDuration={6000}

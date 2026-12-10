@@ -2,6 +2,7 @@
 import useSWR from "swr"
 import axios from "axios"
 import "./TaskList.css"
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const postJson = async (url, body) => {
   const res = await axios.post(url, body, {
@@ -52,7 +53,7 @@ function getStatusChangeDescription(oldStatus, newStatus) {
 
 export default function AuditDetails({ taskId, jobCardNo }) {
   const { data, isLoading, error } = useSWR(
-    ["https://namami-infotech.com/NIKHILOFFSET/src/task/get_task_audit.php", taskId],
+    [`${SRC_BASE_URL}/task/get_task_audit.php`, taskId],
     async ([url, id]) => {
       return postJson(url, { taskId: String(id) })
     },

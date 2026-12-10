@@ -3,6 +3,8 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx"; // Import the xlsx library
 import "./AMCWorkList.css";
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 function AMCWorkList() {
   const [transactions, setTransactions] = useState([]);
@@ -27,8 +29,8 @@ function AMCWorkList() {
         }
 
         const [transactionsResponse, checkpointsResponse] = await Promise.all([
-          axios.get("https://namami-infotech.com/NIKHILOFFSET/src/menu/get_transaction.php?menuId=10"),
-          axios.get("https://namami-infotech.com/NIKHILOFFSET/src/menu/get_checkpoints.php")
+          axios.get(`${SRC_BASE_URL}/menu/get_transaction.php?menuId=10`),
+          axios.get(`${SRC_BASE_URL}/menu/get_checkpoints.php`)
         ]);
 
         if (transactionsResponse.data.success && checkpointsResponse.data.success) {
@@ -220,25 +222,13 @@ function AMCWorkList() {
         </table>
       </div>
 
-      <div className="pagination">
-        <button
-          className="pagination-button"
-          disabled={page === 0}
-          onClick={() => setPage(page - 1)}
-        >
-          Previous
-        </button>
-        <span className="page-info">
-          Page {page + 1} of {totalPages || 1}
-        </span>
-        <button
-          className="pagination-button"
-          disabled={page >= totalPages - 1 || filteredRecords.length === 0}
-          onClick={() => setPage(page + 1)}
-        >
-          Next
-        </button>
-      </div>
+      <PaginationBar
+        page={page}
+        totalPages={totalPages}
+        totalRecords={filteredRecords.length}
+        rowsPerPage={rowsPerPage}
+        onPageChange={(newPage) => setPage(newPage)}
+      />
     </div>
   );
 }

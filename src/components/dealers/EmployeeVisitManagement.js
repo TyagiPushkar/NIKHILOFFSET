@@ -59,6 +59,7 @@ import {
 } from "@mui/icons-material"
 import { format, parseISO, isToday, startOfDay, endOfDay, subDays } from "date-fns"
 import axios from "axios"
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 // Mock auth context
 const mockUseAuth = () => ({
@@ -133,7 +134,7 @@ const EmployeeVisitManagement = () => {
     try {
       setLoading(true)
       const response = await axios.get(
-        `https://namami-infotech.com/NIKHILOFFSET/src/employee/list_employee.php?Tenent_Id=${user.tenent_id}`,
+        `${SRC_BASE_URL}/employee/list_employee.php?Tenent_Id=${user.tenent_id}`,
         { timeout: 10000 }
       )
       
@@ -156,7 +157,7 @@ const EmployeeVisitManagement = () => {
   const fetchActiveVisits = async () => {
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/NIKHILOFFSET/src/visit/get_active_visits.php?Tenent_Id=${user.tenent_id}`,
+        `${SRC_BASE_URL}/visit/get_active_visits.php?Tenent_Id=${user.tenent_id}`,
         { timeout: 10000 }
       )
       
@@ -175,7 +176,7 @@ const EmployeeVisitManagement = () => {
   const fetchVisitHistory = async () => {
     try {
       const response = await axios.get(
-        `https://namami-infotech.com/NIKHILOFFSET/src/visit/get_visit_history.php?Tenent_Id=${user.tenent_id}&limit=50`,
+        `${SRC_BASE_URL}/visit/get_visit_history.php?Tenent_Id=${user.tenent_id}&limit=50`,
         { timeout: 10000 }
       )
       
@@ -221,7 +222,7 @@ const EmployeeVisitManagement = () => {
       }
 
       const response = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/visit/create_visit.php",
+        `${SRC_BASE_URL}/visit/create_visit.php`,
         visitData,
         { timeout: 10000 }
       )
@@ -264,7 +265,7 @@ const EmployeeVisitManagement = () => {
       }
 
       const response = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/visit/create_visit.php",
+        `${SRC_BASE_URL}/visit/create_visit.php`,
         visitData,
         { timeout: 10000 }
       )
@@ -292,7 +293,7 @@ const EmployeeVisitManagement = () => {
   const handleEditVisit = async (visitId, updates) => {
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/visit/update_visit.php",
+        `${SRC_BASE_URL}/visit/update_visit.php`,
         { VisitId: visitId, ...updates },
         { timeout: 10000 }
       )
@@ -319,7 +320,7 @@ const EmployeeVisitManagement = () => {
 
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/visit/delete_visit.php",
+        `${SRC_BASE_URL}/visit/delete_visit.php`,
         { VisitId: visitId },
         { timeout: 10000 }
       )

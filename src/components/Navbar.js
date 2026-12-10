@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import React, { useState, useEffect } from "react"
-import { useAuth } from "./auth/AuthContext"
-import { useNavigate, useLocation, Link } from "react-router-dom"
+import React, { useState, useEffect } from "react";
+import { useAuth } from "./auth/AuthContext";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
   AppBar,
   Toolbar,
@@ -15,6 +15,7 @@ import {
   Drawer,
   List,
   ListItem,
+  ListItemIcon,
   ListItemText,
   Badge,
   Tooltip,
@@ -24,85 +25,83 @@ import {
   useMediaQuery,
   useTheme,
   Paper,
-} from "@mui/material"
+} from "@mui/material";
 import {
   Notifications,
   Menu as MenuIcon,
   Search as SearchIcon,
-  Settings,
-  Help,
-  ChevronRight,
-  Dashboard,
-} from "@mui/icons-material"
-import HRSmileLogo from "../assets/images (1).png"
+  Close as CloseIcon,
+  Person as PersonIcon,
+  Logout as LogoutIcon,
+} from "@mui/icons-material";
+import HRSmileLogo from "../assets/images (1).png";
+import { getSidebarRoutes } from "./Sidebar";
 
-function Navbar({ onMenuToggle, sidebarOpen }) {
-  const [anchorEl, setAnchorEl] = useState(null)
-  const [notificationEl, setNotificationEl] = useState(null)
-  const [greeting, setGreeting] = useState("")
-  const [searchFocused, setSearchFocused] = useState(false)
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-  const location = useLocation()
-  const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
-  const isTablet = useMediaQuery(theme.breakpoints.down("md"))
+function Navbar({ onMenuToggle }) {
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [greeting, setGreeting] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
-  // Mock notifications for demo
-  const notifications = [
-    // { id: 1, text: "New tender application submitted", read: false, time: "10 min ago" },
-    // { id: 2, text: "Your profile was updated", read: true, time: "1 hour ago" },
-    // { id: 3, text: "New directory entry added", read: false, time: "3 hours ago" },
-  ]
-
-  const unreadCount = notifications.filter((n) => !n.read).length
+  const unreadCount = 0;
 
   useEffect(() => {
-    const hour = new Date().getHours()
+    const hour = new Date().getHours();
     if (hour < 12) {
-      setGreeting("Good Morning")
+      setGreeting("Good Morning");
     } else if (hour < 18) {
-      setGreeting("Good Afternoon")
+      setGreeting("Good Afternoon");
     } else {
-      setGreeting("Good Evening")
+      setGreeting("Good Evening");
     }
-  }, [])
+  }, []);
 
-  const handleMenu = (event) => setAnchorEl(event.currentTarget)
-  const handleClose = () => setAnchorEl(null)
+  // Close mobile drawer when route changes
+  useEffect(() => {
+    setMobileDrawerOpen(false);
+  }, [location.pathname]);
+
+  const handleMenu = (event) => setAnchorEl(event.currentTarget);
+  const handleClose = () => setAnchorEl(null);
   const handleProfile = () => {
-    setAnchorEl(null)
-    navigate("/profile")
-  }
+    setAnchorEl(null);
+    navigate("/profile");
+  };
   const handleLogout = () => {
-    logout()
-    navigate("/")
-  }
-  
+    setAnchorEl(null);
+    logout();
+    navigate("/login");
+  };
+
   const handleDrawerToggle = () => {
     if (isMobile) {
-      setMobileDrawerOpen(!mobileDrawerOpen)
+      setMobileDrawerOpen((prev) => !prev);
     } else if (onMenuToggle) {
-      onMenuToggle()
+      onMenuToggle();
     }
-  }
+  };
 
-  const handleNotificationOpen = (event) => setNotificationEl(event.currentTarget)
-  const handleNotificationClose = () => setNotificationEl(null)
-  const handleNotificationClick = (id) => {
-    // Handle notification click - mark as read, navigate, etc.
-    handleNotificationClose()
-    navigate("/notification")
-  }
+  const handleNotificationClick = () => {
+    navigate("/notification");
+  };
 
-  const drawer = (
+  const sidebarRoutes = getSidebarRoutes(user);
+  const currentRoute = sidebarRoutes.find((r) => location.pathname.startsWith(r.path));
+  const pageTitle = currentRoute ? currentRoute.name : "Workspace";
+
+  const mobileDrawerContent = (
     <Box
       sx={{
-        width: 280,
+        width: 270,
         height: "100%",
         display: "flex",
         flexDirection: "column",
+        bgcolor: "#ffffff",
       }}
     >
       <Box
@@ -118,163 +117,51 @@ function Navbar({ onMenuToggle, sidebarOpen }) {
           <img
             src={HRSmileLogo || "/placeholder.svg"}
             alt="Logo"
-            style={{ width: 40, height: "auto", marginRight: 12 }}
+            style={{ width: 130, height: "auto" }}
           />
-          <Typography variant="h6" sx={{ fontWeight: 600, color: "#333" }}>
-            Dashboard
-          </Typography>
         </Box>
-        <IconButton onClick={handleDrawerToggle} sx={{ color: "#666" }}>
-          <ChevronRight />
+        <IconButton onClick={() => setMobileDrawerOpen(false)} sx={{ color: "#666" }}>
+          <CloseIcon />
         </IconButton>
       </Box>
 
-      <List sx={{ flexGrow: 1, px: 1 }}>
-        <ListItem
-          button
-          component={Link}
-          to="/dashboard"
-          selected={location.pathname === "/dashboard"}
-          sx={{
-            borderRadius: "10px",
-            mb: 1,
-            color: location.pathname === "/dashboard" ? "#344C7D" : "#666",
-            backgroundColor:
-              location.pathname === "/dashboard"
-                ? "rgba(246, 147, 32, 0.08)"
-                : "transparent",
-            "&:hover": {
-              backgroundColor:
-                location.pathname === "/dashboard"
-                  ? "rgba(246, 147, 32, 0.12)"
-                  : "rgba(0, 0, 0, 0.04)",
-            },
-            transition: "all 0.2s ease",
-          }}
-        >
-          <Dashboard
-            sx={{
-              mr: 2,
-              color: "inherit",
-              fontSize: "1.2rem",
-            }}
-          />
-          <ListItemText
-            primary="Dashboard"
-            primaryTypographyProps={{
-              fontWeight: location.pathname === "/dashboard" ? 600 : 500,
-            }}
-          />
-        </ListItem>
-        <ListItem
-          button
-          component={Link}
-          to="/job-card-list"
-          selected={location.pathname === "/job-card-list"}
-          sx={{
-            borderRadius: "10px",
-            mb: 1,
-            color: location.pathname === "/job-card-list" ? "#344C7D" : "#666",
-            backgroundColor:
-              location.pathname === "/job-card-list"
-                ? "rgba(246, 147, 32, 0.08)"
-                : "transparent",
-            "&:hover": {
-              backgroundColor:
-                location.pathname === "/job-card-list"
-                  ? "rgba(246, 147, 32, 0.12)"
-                  : "rgba(0, 0, 0, 0.04)",
-            },
-            transition: "all 0.2s ease",
-          }}
-        >
-          <Dashboard
-            sx={{
-              mr: 2,
-              color: "inherit",
-              fontSize: "1.2rem",
-            }}
-          />
-          <ListItemText
-            primary="Job Card List"
-            primaryTypographyProps={{
-              fontWeight: location.pathname === "/job-card-list" ? 600 : 500,
-            }}
-          />
-        </ListItem>
-
-        <ListItem
-          button
-          component={Link}
-          to="/tasks"
-          selected={location.pathname === "/tasks"}
-          sx={{
-            borderRadius: "10px",
-            mb: 1,
-            color: location.pathname === "/tasks" ? "#344C7D" : "#666",
-            backgroundColor:
-              location.pathname === "/tasks"
-                ? "rgba(246, 147, 32, 0.08)"
-                : "transparent",
-            "&:hover": {
-              backgroundColor:
-                location.pathname === "/tasks"
-                  ? "rgba(246, 147, 32, 0.12)"
-                  : "rgba(0, 0, 0, 0.04)",
-            },
-            transition: "all 0.2s ease",
-          }}
-        >
-          <Dashboard
-            sx={{
-              mr: 2,
-              color: "inherit",
-              fontSize: "1.2rem",
-            }}
-          />
-          <ListItemText
-            primary="Tasks"
-            primaryTypographyProps={{
-              fontWeight: location.pathname === "/tasks" ? 600 : 500,
-            }}
-          />
-        </ListItem>
-        <ListItem
-          button
-          component={Link}
-          to="/payment"
-          selected={location.pathname === "/payment"}
-          sx={{
-            borderRadius: "10px",
-            mb: 1,
-            color: location.pathname === "/payment" ? "#344C7D" : "#666",
-            backgroundColor:
-              location.pathname === "/payment"
-                ? "rgba(246, 147, 32, 0.08)"
-                : "transparent",
-            "&:hover": {
-              backgroundColor:
-                location.pathname === "/payment"
-                  ? "rgba(246, 147, 32, 0.12)"
-                  : "rgba(0, 0, 0, 0.04)",
-            },
-            transition: "all 0.2s ease",
-          }}
-        >
-          <Dashboard
-            sx={{
-              mr: 2,
-              color: "inherit",
-              fontSize: "1.2rem",
-            }}
-          />
-          <ListItemText
-            primary="Payment"
-            primaryTypographyProps={{
-              fontWeight: location.pathname === "/payment" ? 600 : 500,
-            }}
-          />
-        </ListItem>
+      <List sx={{ flexGrow: 1, px: 1.5, py: 1.5, overflowY: "auto" }}>
+        {sidebarRoutes.map((route, index) => {
+          const isActive = location.pathname === route.path;
+          return (
+            <ListItem
+              key={route.path || index}
+              button
+              component={Link}
+              to={route.path}
+              onClick={() => setMobileDrawerOpen(false)}
+              sx={{
+                borderRadius: "10px",
+                mb: 0.5,
+                color: isActive ? "#344C7D" : "#666",
+                backgroundColor: isActive
+                  ? "rgba(246, 147, 32, 0.08)"
+                  : "transparent",
+                "&:hover": {
+                  backgroundColor: isActive
+                    ? "rgba(246, 147, 32, 0.12)"
+                    : "rgba(0, 0, 0, 0.04)",
+                },
+              }}
+            >
+              <ListItemIcon sx={{ minWidth: 40, color: "inherit" }}>
+                {route.icon}
+              </ListItemIcon>
+              <ListItemText
+                primary={route.name}
+                primaryTypographyProps={{
+                  fontWeight: isActive ? 600 : 500,
+                  fontSize: "0.95rem",
+                }}
+              />
+            </ListItem>
+          );
+        })}
       </List>
 
       {user && (
@@ -289,8 +176,8 @@ function Navbar({ onMenuToggle, sidebarOpen }) {
           <Avatar
             src={user.image}
             sx={{
-              width: 40,
-              height: 40,
+              width: 38,
+              height: 38,
               bgcolor: user.image ? "transparent" : "rgba(246, 147, 32, 0.2)",
               color: "#344C7D",
               fontWeight: "bold",
@@ -300,14 +187,15 @@ function Navbar({ onMenuToggle, sidebarOpen }) {
             {!user.image &&
               (user.username ? user.username.charAt(0).toUpperCase() : "U")}
           </Avatar>
-          <Box sx={{ ml: 1.5 }}>
+          <Box sx={{ ml: 1.5, overflow: "hidden" }}>
             <Typography
               variant="subtitle2"
+              noWrap
               sx={{ fontWeight: 600, color: "#333" }}
             >
               {user.username || "User"}
             </Typography>
-            <Typography variant="caption" sx={{ color: "#666" }}>
+            <Typography variant="caption" noWrap sx={{ color: "#666", display: "block" }}>
               {user.role || "User Role"}
             </Typography>
           </Box>
@@ -325,20 +213,35 @@ function Navbar({ onMenuToggle, sidebarOpen }) {
           bgcolor: "#ffffff",
           borderBottom: "1px solid rgba(0, 0, 0, 0.08)",
           backdropFilter: "blur(20px)",
-          transition: "all 0.3s ease",
-          width: { xs: '100%', sm: sidebarOpen ? `calc(100% - 240px)` : `calc(100% - 80px)` },
-          marginLeft: { xs: 0, sm: sidebarOpen ? 240 : 80 },
-          zIndex: (theme) => theme.zIndex.drawer + 1,
+          width: "100%",
+          zIndex: (t) => t.zIndex.drawer + 1,
         }}
       >
-        <Toolbar sx={{ display: "flex", justifyContent: "flex-end", px: { xs: 1, sm: 2 } }}>
-          <Box sx={{ display: "flex", alignItems: "center", mr: "auto" }}>
+        <Toolbar
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            px: { xs: 1.5, sm: 2.5 },
+            minHeight: { xs: 56, sm: 64 },
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              minWidth: 0,
+              flex: 1,
+              mr: 1,
+            }}
+          >
             {isMobile && (
               <IconButton
                 onClick={handleDrawerToggle}
+                edge="start"
+                aria-label="Open navigation menu"
                 sx={{
                   mr: 1,
-                  color: "#666",
+                  color: "#344C7D",
                   "&:hover": { backgroundColor: "rgba(0, 0, 0, 0.04)" },
                 }}
               >
@@ -346,63 +249,76 @@ function Navbar({ onMenuToggle, sidebarOpen }) {
               </IconButton>
             )}
 
-            <Typography
-              variant="h6"
-              sx={{
-                color: "#333",
-                fontWeight: 500,
-                fontSize: { xs: "0.9rem", sm: "1.1rem" },
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
-              <span style={{ fontWeight: 600 }}>{greeting}</span>
-              <span style={{ marginLeft: 4 }}>{user ? user.username : "Guest"}!</span>
-            </Typography>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                variant="h6"
+                noWrap
+                sx={{
+                  color: "#0F172A",
+                  fontWeight: 600,
+                  fontSize: { xs: "0.95rem", sm: "1.05rem", md: "1.12rem" },
+                  lineHeight: 1.2,
+                }}
+              >
+                {pageTitle}
+              </Typography>
+              <Typography
+                variant="caption"
+                noWrap
+                sx={{
+                  color: "#64748B",
+                  display: { xs: "none", sm: "block" },
+                  fontSize: "0.75rem",
+                }}
+              >
+                {greeting}, {user ? user.username : "Guest"} • {user?.role || "Member"}
+              </Typography>
+            </Box>
           </Box>
 
-          {!isMobile && (
-            <Paper
-              component="form"
-              elevation={0}
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                width: { sm: 180, md: 220 },
-                borderRadius: "20px",
-                px: 2,
-                py: 0.5,
-                ml: 2,
-                mr: 2,
-                border: "1px solid",
-                borderColor: searchFocused ? "#344C7D" : "rgba(0, 0, 0, 0.08)",
-                backgroundColor: searchFocused ? alpha("#344C7D", 0.04) : "rgba(0, 0, 0, 0.02)",
-                transition: "all 0.2s ease",
-                "&:hover": {
-                  backgroundColor: alpha("#344C7D", 0.02),
-                },
-              }}
-            >
-              <SearchIcon sx={{ color: searchFocused ? "#344C7D" : "#999", mr: 1 }} />
-              <InputBase
-                placeholder="Search..."
-                onFocus={() => setSearchFocused(true)}
-                onBlur={() => setSearchFocused(false)}
+          <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0.5, sm: 1 } }}>
+            {!isMobile && (
+              <Paper
+                component="form"
+                onSubmit={(e) => e.preventDefault()}
+                elevation={0}
                 sx={{
-                  flex: 1,
-                  fontSize: "0.9rem",
-                  "& .MuiInputBase-input": {
-                    padding: "6px 0",
-                  },
+                  display: "flex",
+                  alignItems: "center",
+                  width: { sm: 170, md: 220 },
+                  borderRadius: "20px",
+                  px: 2,
+                  py: 0.4,
+                  mr: 1,
+                  border: "1px solid",
+                  borderColor: searchFocused ? "#344C7D" : "rgba(0, 0, 0, 0.08)",
+                  backgroundColor: searchFocused
+                    ? alpha("#344C7D", 0.04)
+                    : "rgba(0, 0, 0, 0.02)",
+                  transition: "all 0.2s ease",
                 }}
-              />
-            </Paper>
-          )}
+              >
+                <SearchIcon
+                  sx={{ color: searchFocused ? "#344C7D" : "#999", mr: 1, fontSize: "1.1rem" }}
+                />
+                <InputBase
+                  placeholder="Search..."
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setSearchFocused(false)}
+                  sx={{
+                    flex: 1,
+                    fontSize: "0.88rem",
+                    "& .MuiInputBase-input": {
+                      padding: "4px 0",
+                    },
+                  }}
+                />
+              </Paper>
+            )}
 
-          <Box sx={{ display: "flex", alignItems: "center" }}>
             <Tooltip title="Notifications">
               <IconButton
-                onClick={handleNotificationOpen}
+                onClick={handleNotificationClick}
                 sx={{
                   color: "#666",
                   "&:hover": { backgroundColor: "rgba(0, 0, 0, 0.04)" },
@@ -418,15 +334,14 @@ function Navbar({ onMenuToggle, sidebarOpen }) {
               <IconButton
                 onClick={handleMenu}
                 sx={{
-                  ml: 1,
                   color: "#666",
                   "&:hover": { backgroundColor: "rgba(0, 0, 0, 0.04)" },
                 }}
               >
                 <Avatar
                   sx={{
-                    width: 32,
-                    height: 32,
+                    width: 34,
+                    height: 34,
                     bgcolor: "rgba(246, 147, 32, 0.2)",
                     color: "#344C7D",
                     fontWeight: "bold",
@@ -441,52 +356,47 @@ function Navbar({ onMenuToggle, sidebarOpen }) {
         </Toolbar>
       </AppBar>
 
-      {/* Mobile Drawer */}
+      {/* Account Menu */}
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleClose}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+      >
+        <MenuItem onClick={handleProfile}>
+          <ListItemIcon>
+            <PersonIcon fontSize="small" />
+          </ListItemIcon>
+          Profile
+        </MenuItem>
+        <Divider />
+        <MenuItem onClick={handleLogout}>
+          <ListItemIcon>
+            <LogoutIcon fontSize="small" />
+          </ListItemIcon>
+          Logout
+        </MenuItem>
+      </Menu>
+
+      {/* Mobile Navigation Drawer */}
       <Drawer
         variant="temporary"
         open={mobileDrawerOpen}
-        onClose={handleDrawerToggle}
-        ModalProps={{
-          keepMounted: true, // Better mobile performance
-        }}
+        onClose={() => setMobileDrawerOpen(false)}
+        ModalProps={{ keepMounted: true }}
         sx={{
           display: { xs: "block", sm: "none" },
           "& .MuiDrawer-paper": {
             boxSizing: "border-box",
-            width: 280,
+            width: 270,
           },
         }}
       >
-        {drawer}
+        {mobileDrawerContent}
       </Drawer>
-
-      {/* Desktop Drawer */}
-      <Drawer
-        variant="permanent"
-        sx={{
-          display: { xs: "none", sm: "block" },
-          "& .MuiDrawer-paper": {
-            boxSizing: "border-box",
-            width: sidebarOpen ? 240 : 80,
-            transition: theme.transitions.create("width", {
-              easing: theme.transitions.easing.sharp,
-              duration: theme.transitions.duration.enteringScreen,
-            }),
-            overflowX: "hidden",
-          },
-        }}
-        open
-      >
-        {drawer}
-      </Drawer>
-
-      {/* Notifications Menu */}
-     
-       
-
-      
     </>
-  )
+  );
 }
 
-export default Navbar
+export default Navbar;

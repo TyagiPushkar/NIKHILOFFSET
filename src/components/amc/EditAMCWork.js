@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./AMCWorkList.css";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function EditAMCWork() {
   const { state } = useLocation();
@@ -71,7 +72,7 @@ function EditAMCWork() {
     try {
       // First, update text data
       const textResponse = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/menu/edit_transaction.php",
+        `${SRC_BASE_URL}/menu/edit_transaction.php`,
         {
           ActivityId: transaction.ActivityId,
           data: editedData,
@@ -96,7 +97,7 @@ function EditAMCWork() {
 
         // Upload images
         const imageResponse = await axios.post(
-          "https://namami-infotech.com/NIKHILOFFSET/src/menu/add_image.php",
+          `${SRC_BASE_URL}/menu/add_image.php`,
           {
             menuId: 10, // Assuming menuId is 10 for AMC work
             ActivityId: transaction.ActivityId,

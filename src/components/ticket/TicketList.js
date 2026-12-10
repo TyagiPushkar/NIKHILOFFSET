@@ -22,6 +22,7 @@ import {
 import { Search, Add, Visibility } from '@mui/icons-material';
 import CreateTicketDialog from './CreateTicketDialog';
 import { useNavigate } from 'react-router-dom';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const TicketList = () => {
   const navigate = useNavigate();
@@ -42,7 +43,7 @@ const TicketList = () => {
     try {
       setLoading(true);
       setError('');
-      const response = await fetch('https://namami-infotech.com/NIKHILOFFSET/src/support/get_tickets.php');
+      const response = await fetch(`${SRC_BASE_URL}/support/get_tickets.php`);
       const data = await response.json();
 
       if (data.success) {

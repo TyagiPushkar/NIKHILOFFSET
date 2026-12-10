@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import axios from "axios";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const AddMenuForm = () => {
   const [formData, setFormData] = useState({
@@ -46,7 +47,7 @@ const AddMenuForm = () => {
       setLoadingCheckpoints(true);
       try {
         const response = await axios.get(
-          "https://namami-infotech.com/NIKHILOFFSET/src/menu/get_checkpoints.php"
+          `${SRC_BASE_URL}/menu/get_checkpoints.php`
         );
         if (response.data.success) {
           setCheckpoints(response.data.data);
@@ -69,7 +70,7 @@ const AddMenuForm = () => {
     const fetchMenus = async () => {
       try {
         const response = await axios.get(
-          "https://namami-infotech.com/NIKHILOFFSET/src/menu/get_menu.php"
+          `${SRC_BASE_URL}/menu/get_menu.php`
         );
         if (response.data.success) {
           setMenus(response.data.data);
@@ -161,7 +162,7 @@ const handleSubmit = async (e) => {
 
   try {
     const response = await axios.post(
-      "https://namami-infotech.com/NIKHILOFFSET/src/menu/add_menus.php",
+      `${SRC_BASE_URL}/menu/add_menus.php`,
       {
         ...formData,
         SameMenuId, // Conditionally include SameMenuId

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogActions, DialogContent, DialogTitle, TextField, Button } from '@mui/material';
 import axios from 'axios';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function EditHoliday({ open, onClose, holiday, onHolidayUpdated }) {
     const [title, setTitle] = useState('');
@@ -15,7 +16,7 @@ function EditHoliday({ open, onClose, holiday, onHolidayUpdated }) {
 
     const handleSubmit = async () => {
         try {
-            const response = await axios.post('https://namami-infotech.com/NIKHILOFFSET/src/holiday/edit_holiday.php', {
+            const response = await axios.post(`${SRC_BASE_URL}/holiday/edit_holiday.php`, {
                 id: holiday.id,
                 title,
                 date

@@ -46,6 +46,7 @@ import {
   Warning,
 } from "@mui/icons-material"
 import { styled } from "@mui/material/styles"
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 // Styled components
 const StyledCard = styled(Card)(({ theme }) => ({
@@ -87,7 +88,7 @@ const TicketView = () => {
       try {
         setLoading(true)
         const response = await fetch(
-          `https://namami-infotech.com/NIKHILOFFSET/src/task/get_task_detail.php?taskId=${ticketId}`,
+          `${SRC_BASE_URL}/task/get_task_detail.php?taskId=${ticketId}`,
         )
         const data = await response.json()
         
@@ -110,7 +111,7 @@ const TicketView = () => {
     // Fetch menus
     const fetchMenus = async () => {
       try {
-        const response = await fetch("https://namami-infotech.com/NIKHILOFFSET/src/menu/get_menu.php")
+        const response = await fetch(`${SRC_BASE_URL}/menu/get_menu.php`)
         const data = await response.json()
         if (data.success) setMenus(data.data)
       } catch (err) {
@@ -121,7 +122,7 @@ const TicketView = () => {
     // Fetch checkpoints
     const fetchCheckpoints = async () => {
       try {
-        const response = await fetch("https://namami-infotech.com/NIKHILOFFSET/src/menu/get_checkpoints.php")
+        const response = await fetch(`${SRC_BASE_URL}/menu/get_checkpoints.php`)
         const data = await response.json()
         if (data.success) setCheckpoints(data.data)
       } catch (err) {

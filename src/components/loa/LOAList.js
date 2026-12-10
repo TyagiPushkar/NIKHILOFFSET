@@ -17,6 +17,8 @@ import {
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 function LOAList() {
   const [tempRecords, setTempRecords] = useState([]);
@@ -32,7 +34,7 @@ function LOAList() {
     const fetchTempData = async () => {
       try {
         const response = await axios.get(
-          "https://namami-infotech.com/NIKHILOFFSET/src/menu/get_temp.php?menuId=1",
+          `${SRC_BASE_URL}/menu/get_temp.php?menuId=1`,
         );
         if (response.data.success) {
           setTempRecords(response.data.data);
@@ -149,13 +151,14 @@ function LOAList() {
         </Table>
       </TableContainer>
 
-      <TablePagination
-        component="div"
-        count={filteredRecords.length}
+      <PaginationBar
         page={page}
+        totalRecords={filteredRecords.length}
         rowsPerPage={rowsPerPage}
-        onPageChange={handleChangePage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
+        onPageChange={(newPage) => handleChangePage(null, newPage)}
+        onRowsPerPageChange={(newLimit) =>
+          handleChangeRowsPerPage({ target: { value: newLimit } })
+        }
         rowsPerPageOptions={[5, 10, 15]}
       />
     </Box>

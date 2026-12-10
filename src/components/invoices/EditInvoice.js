@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./InvoicesList.css";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function EditInvoice() {
   const { state } = useLocation();
@@ -71,7 +72,7 @@ function EditInvoice() {
     try {
       // First, update text data
       const textResponse = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/menu/edit_transaction.php",
+        `${SRC_BASE_URL}/menu/edit_transaction.php`,
         {
           ActivityId: transaction.ActivityId,
           data: editedData,
@@ -96,7 +97,7 @@ function EditInvoice() {
 
         // Upload images
         const imageResponse = await axios.post(
-          "https://namami-infotech.com/NIKHILOFFSET/src/menu/add_image.php",
+          `${SRC_BASE_URL}/menu/add_image.php`,
           {
             menuId: 9, // Assuming menuId is 9 for Invoices
             ActivityId: transaction.ActivityId,

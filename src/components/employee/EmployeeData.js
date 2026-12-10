@@ -27,6 +27,7 @@ import {
 } from '@mui/material';
 import { motion } from 'framer-motion';
 import axios from 'axios';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const DashboardData = ({EmpId}) => {
     const [employeeData, setEmployeeData] = useState(null);
@@ -54,12 +55,12 @@ const DashboardData = ({EmpId}) => {
             setLoading(true);
             try {
                 const [employeeResponse, leaveResponse, expenseResponse, attendanceResponse, assetResponse,salaryResponse] = await Promise.all([
-                    axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/employee/view_employee.php?EmpId=${EmpId}`),
-                    axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/leave/balance_leave.php?empid=${EmpId}`),
-                    axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/expense/get_expense.php?EmpId=${EmpId}`),
-                    axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/attendance/view_attendance.php?EmpId=${EmpId}`),
-                    axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/assets/get_issue_asset.php?EmpId=${EmpId}`),
-                    axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/salary/get_salary.php?EmpId=${EmpId}`)
+                    axios.get(`${SRC_BASE_URL}/employee/view_employee.php?EmpId=${EmpId}`),
+                    axios.get(`${SRC_BASE_URL}/leave/balance_leave.php?empid=${EmpId}`),
+                    axios.get(`${SRC_BASE_URL}/expense/get_expense.php?EmpId=${EmpId}`),
+                    axios.get(`${SRC_BASE_URL}/attendance/view_attendance.php?EmpId=${EmpId}`),
+                    axios.get(`${SRC_BASE_URL}/assets/get_issue_asset.php?EmpId=${EmpId}`),
+                    axios.get(`${SRC_BASE_URL}/salary/get_salary.php?EmpId=${EmpId}`)
                 ]);
 
                 setEmployeeData(employeeResponse.data.data);
@@ -116,7 +117,7 @@ const DashboardData = ({EmpId}) => {
     const handleAddSalary = async () => {
         try {
             const response = await axios.post(
-                'https://namami-infotech.com/NIKHILOFFSET/src/salary/add_salary.php',
+                `${SRC_BASE_URL}/salary/add_salary.php`,
                 { EmpId,
         basic: newSalary.basic,
         hra: newSalary.hra,
@@ -127,7 +128,7 @@ const DashboardData = ({EmpId}) => {
             if (response.data.success) {
                 alert('Salary added successfully');
                 const updatedSalaryResponse = await axios.get(
-                    `https://namami-infotech.com/NIKHILOFFSET/src/salary/get_salary.php?EmpId=${EmpId}`
+                    `${SRC_BASE_URL}/salary/get_salary.php?EmpId=${EmpId}`
                 );
                 setSalaryDetails(updatedSalaryResponse.data.data);
                 setIsDialogOpen(false);

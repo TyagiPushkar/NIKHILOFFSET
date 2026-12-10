@@ -23,6 +23,7 @@ import GetAppIcon from "@mui/icons-material/GetApp";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import logo from "../../assets/NamamiInfotech.jpeg"
+import { SRC_BASE_URL } from "../../routes/apiClient";
 function SalarySlip() {
   const { user } = useAuth();
   const [employees, setEmployees] = useState([]);
@@ -36,7 +37,7 @@ function SalarySlip() {
     const fetchEmployees = async () => {
       try {
         const response = await axios.get(
-          `https://namami-infotech.com/NIKHILOFFSET/src/employee/list_employee.php?Tenent_Id=${user.tenent_id}`,
+          `${SRC_BASE_URL}/employee/list_employee.php?Tenent_Id=${user.tenent_id}`,
         );
         if (response.data.success) setEmployees(response.data.data);
       } catch (error) {
@@ -51,7 +52,7 @@ function SalarySlip() {
       const fetchSalarySlip = async () => {
         try {
           const response = await axios.get(
-            `https://namami-infotech.com/NIKHILOFFSET/src/salary/salary_slip.php?month=${selectedMonth}&year=${selectedYear}&EmpId=${selectedEmployee}`,
+            `${SRC_BASE_URL}/salary/salary_slip.php?month=${selectedMonth}&year=${selectedYear}&EmpId=${selectedEmployee}`,
           );
           setSalarySlip(response.data.data);
         } catch (error) {

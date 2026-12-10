@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./TenderList.css";
+import PaginationBar from "../common/PaginationBar";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function PaymentList() {
   const [tempRecords, setTempRecords] = useState([]);
@@ -24,10 +26,10 @@ function PaymentList() {
       try {
         const [tempResponse, taskResponse] = await Promise.all([
           axios.get(
-            "https://namami-infotech.com/NIKHILOFFSET/src/menu/get_temp.php?menuId=1"
+            `${SRC_BASE_URL}/menu/get_temp.php?menuId=1`
           ),
           axios.get(
-            "https://namami-infotech.com/NIKHILOFFSET/src/task/get_task.php"
+            `${SRC_BASE_URL}/task/get_task.php`
           ),
         ]);
 
@@ -110,7 +112,7 @@ function PaymentList() {
     setConfirmLoading(true);
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/menu/update_payment_received.php",
+        `${SRC_BASE_URL}/menu/update_payment_received.php`,
         { ActivityId: selectedRecord.ActivityId, PaymentReceived: 1 }
       );
 
@@ -316,25 +318,13 @@ function PaymentList() {
         </table>
       </div>
 
-      <div className="pagination">
-        <button
-          className="pagination-button"
-          disabled={page === 0}
-          onClick={() => handleChangePage(page - 1)}
-        >
-          Previous
-        </button>
-        <span className="page-info">
-          Page {page + 1} of {totalPages || 1}
-        </span>
-        <button
-          className="pagination-button"
-          disabled={page >= totalPages - 1}
-          onClick={() => handleChangePage(page + 1)}
-        >
-          Next
-        </button>
-      </div>
+      <PaginationBar
+        page={page}
+        totalPages={totalPages}
+        totalRecords={filteredRecords.length}
+        rowsPerPage={rowsPerPage}
+        onPageChange={(newPage) => handleChangePage(newPage)}
+      />
     </div>
   );
 }

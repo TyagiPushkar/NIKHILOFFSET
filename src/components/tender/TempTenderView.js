@@ -32,6 +32,7 @@ import logo from "../../assets/images (1).png"
 // Import jsPDF for PDF generation
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 
 // Custom styled components using template literals
@@ -540,11 +541,11 @@ function TempTenderView() {
       try {
         const [detailsRes, checkpointsRes] = await Promise.all([
           axios.get(
-            `https://namami-infotech.com/NIKHILOFFSET/src/menu/get_transaction_dtl.php?activityId=${encodeURIComponent(
+            `${SRC_BASE_URL}/menu/get_transaction_dtl.php?activityId=${encodeURIComponent(
               activityId,
             )}`,
           ),
-          axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/menu/get_checkpoints.php`),
+          axios.get(`${SRC_BASE_URL}/menu/get_checkpoints.php`),
         ])
 
         if (detailsRes.data.success && checkpointsRes.data.success) {
@@ -951,7 +952,7 @@ const downloadFormattedPDF = async () => {
         dataToSend[chkId] = editedData[chkId]
       })
 
-      const response = await axios.post("https://namami-infotech.com/NIKHILOFFSET/src/menu/edit_transaction.php", {
+      const response = await axios.post(`${SRC_BASE_URL}/menu/edit_transaction.php`, {
         ActivityId: activityId,
         data: dataToSend,
         LatLong: null, // Add LatLong if needed
@@ -1249,7 +1250,7 @@ const calculateGST = (amount) => {
         const base64Data = await convertToBase64(file);
         
         // Call your API to upload the file
-        const response = await axios.post('https://namami-infotech.com/NIKHILOFFSET/src/menu/edit_image.php', {
+        const response = await axios.post(`${SRC_BASE_URL}/menu/edit_image.php`, {
           ActivityId: activityId,
           ChkId: chkId,
           ImageData: base64Data

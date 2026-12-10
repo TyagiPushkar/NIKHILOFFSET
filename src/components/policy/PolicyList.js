@@ -6,6 +6,8 @@ import { useAuth } from '../auth/AuthContext';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DoneIcon from '@mui/icons-material/Done';
 import CloseIcon from '@mui/icons-material/Close';
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 function PolicyList() {
     const { user } = useAuth();
 
@@ -16,7 +18,7 @@ function PolicyList() {
 
     const fetchPolicies = async () => {
         try {
-            const response = await axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/policy/view_policy.php?Tenent_Id=${user.tenent_id}`);
+            const response = await axios.get(`${SRC_BASE_URL}/policy/view_policy.php?Tenent_Id=${user.tenent_id}`);
             if (response.data.success) {
                 setPolicies(response.data.data);
             } else {
@@ -29,7 +31,7 @@ function PolicyList() {
 
     const handleTogglePolicyStatus = async (policyId, action) => {
         try {
-            const response = await axios.post('https://namami-infotech.com/NIKHILOFFSET/src/policy/disable_policy.php', { PolicyId: policyId, action });
+            const response = await axios.post(`${SRC_BASE_URL}/policy/disable_policy.php`, { PolicyId: policyId, action });
             if (response.data.success) {
                 fetchPolicies(); // Refresh the list
             } else {
@@ -135,13 +137,14 @@ function PolicyList() {
 
                 </Table>
             </TableContainer>
-            <TablePagination
-                component="div"
-                count={policies.length}
+            <PaginationBar
                 page={page}
-                onPageChange={handleChangePage}
+                totalRecords={policies.length}
                 rowsPerPage={rowsPerPage}
-                onRowsPerPageChange={handleChangeRowsPerPage}
+                onPageChange={(newPage) => handleChangePage(null, newPage)}
+                onRowsPerPageChange={(newLimit) =>
+                    handleChangeRowsPerPage({ target: { value: newLimit } })
+                }
                 rowsPerPageOptions={[5, 10, 25]}
             />
             <AddPolicyDialog open={dialogOpen} onClose={handleCloseDialog} onPolicyAdded={handlePolicyAdded} />

@@ -17,6 +17,7 @@ import {
 } from "@mui/material"
 import axios from "axios"
 import { useNavigate } from "react-router-dom"
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function AddNewBuyer() {
   const [form, setForm] = useState({
@@ -48,7 +49,7 @@ function AddNewBuyer() {
     const fetchBuyerData = async () => {
       setDataLoading(true)
       try {
-        const res = await axios.get("https://namami-infotech.com/NIKHILOFFSET/src/buyer/buyer_list.php")
+        const res = await axios.get(`${SRC_BASE_URL}/buyer/buyer_list.php`)
         if (res.data.success) {
           setBuyerData(res.data.data)
         } else {
@@ -194,7 +195,7 @@ function AddNewBuyer() {
     }
 
     try {
-      const response = await axios.post("https://namami-infotech.com/NIKHILOFFSET/src/buyer/add_buyer.php", form)
+      const response = await axios.post(`${SRC_BASE_URL}/buyer/add_buyer.php`, form)
 
       if (response.data.success) {
         setSuccessMsg("Buyer added successfully!")

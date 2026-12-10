@@ -4,6 +4,8 @@ import { useEffect, useState } from "react"
 import axios from "axios"
 import { useNavigate } from "react-router-dom"
 import * as XLSX from "xlsx"
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 function FullReport() {
   const [transactions, setTransactions] = useState([])
@@ -22,12 +24,12 @@ function FullReport() {
       try {
         // Fetch transactions data (menuId=8)
         const transactionsResponse = await axios.get(
-          "https://namami-infotech.com/NIKHILOFFSET/src/menu/get_transaction.php?menuId=8",
+          `${SRC_BASE_URL}/menu/get_transaction.php?menuId=8`,
         )
 
         // Fetch status data (menuId=10)
         const statusResponse = await axios.get(
-          "https://namami-infotech.com/NIKHILOFFSET/src/menu/get_transaction.php?menuId=10",
+          `${SRC_BASE_URL}/menu/get_transaction.php?menuId=10`,
         )
 
         if (transactionsResponse.data.success && statusResponse.data.success) {
@@ -508,21 +510,13 @@ function FullReport() {
         </table>
       </div>
 
-      <div className="pagination">
-        <button className="pagination-button" disabled={page === 0} onClick={() => handleChangePage(page - 1)}>
-          Previous
-        </button>
-        <span className="page-info">
-          Page {page + 1} of {totalPages || 1}
-        </span>
-        <button
-          className="pagination-button"
-          disabled={page >= totalPages - 1 || filteredRecords.length === 0}
-          onClick={() => handleChangePage(page + 1)}
-        >
-          Next
-        </button>
-      </div>
+      <PaginationBar
+        page={page}
+        totalPages={totalPages}
+        totalRecords={filteredRecords.length}
+        rowsPerPage={rowsPerPage}
+        onPageChange={(newPage) => handleChangePage(newPage)}
+      />
     </div>
   )
 }

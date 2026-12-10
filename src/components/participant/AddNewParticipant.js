@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function AddNewParticipant() {
   const [form, setForm] = useState({
@@ -42,7 +43,7 @@ function AddNewParticipant() {
 
   try {
     const response = await axios.post(
-      "https://namami-infotech.com/NIKHILOFFSET/src/participant/add_participant.php",
+      `${SRC_BASE_URL}/participant/add_participant.php`,
       form
     );
 

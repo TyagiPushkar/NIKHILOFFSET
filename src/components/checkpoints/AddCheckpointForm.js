@@ -3,6 +3,7 @@ import { TextField, Button, Checkbox, FormControlLabel, Typography, MenuItem, Se
 import axios from 'axios';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 const AddCheckpointForm = () => {
     const [formData, setFormData] = useState({
         Description: '',
@@ -27,7 +28,7 @@ const AddCheckpointForm = () => {
     useEffect(() => {
         // Fetch type data on component load
         axios
-            .get('https://namami-infotech.com/NIKHILOFFSET/src/menu/get_types.php')
+            .get(`${SRC_BASE_URL}/menu/get_types.php`)
             .then((response) => {
                 if (response.data.success) {
                     setTypes(response.data.data);
@@ -73,7 +74,7 @@ const AddCheckpointForm = () => {
             const optionsString = formData.Options.join(', ');
 
             // Submit formData with the options as a string
-            const response = await axios.post('https://namami-infotech.com/NIKHILOFFSET/src/menu/add_checkpoints.php', {
+            const response = await axios.post(`${SRC_BASE_URL}/menu/add_checkpoints.php`, {
                 ...formData,
                 Options: optionsString, // Submit options as a comma-separated string
             });

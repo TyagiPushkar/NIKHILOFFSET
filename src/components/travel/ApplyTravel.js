@@ -3,6 +3,7 @@ import { Dialog, DialogActions, DialogContent, DialogTitle, Button, TextField, C
 import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
 import Alert from '@mui/material/Alert';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function ApplyTravel({ open, onClose, onTravelApplied }) {
     const { user } = useAuth();
@@ -40,7 +41,7 @@ function ApplyTravel({ open, onClose, onTravelApplied }) {
             const payload = {
                 application: travelEntry
             };
-            const response = await axios.post('https://namami-infotech.com/NIKHILOFFSET/src/travel/apply_travel.php', payload);
+            const response = await axios.post(`${SRC_BASE_URL}/travel/apply_travel.php`, payload);
             if (response.data.success) {
                 setSuccess('Travel application submitted successfully.');
                 onTravelApplied();

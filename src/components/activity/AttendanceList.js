@@ -76,6 +76,8 @@ import axios from "axios"
 import { DatePicker } from "@mui/x-date-pickers/DatePicker"
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns"
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider"
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 const locales = {
   "en-US": require("date-fns/locale/en-US"),
 }
@@ -300,32 +302,35 @@ const CalendarLegend = () => {
   return (
     <Paper
       sx={{
-        p: { xs: 1.5, md: 2 },
-        mb: 2,
+        px: 1.5,
+        py: 1,
+        mb: 1.25,
         borderRadius: 2,
         boxShadow: 1,
+        display: "flex",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: 1.5,
       }}
     >
       <Typography
-        variant="subtitle2"
-        gutterBottom
-        sx={{ display: "flex", alignItems: "center", gap: 1, fontWeight: 500 }}
+        variant="caption"
+        sx={{ display: "flex", alignItems: "center", gap: 0.5, fontWeight: 600, color: "text.secondary" }}
       >
-        <Info fontSize="small" />
-        Calendar Legend
+        <Info sx={{ fontSize: 16 }} />
+        Legend:
       </Typography>
 
-      <Stack direction="row" spacing={2} flexWrap="wrap">
+      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
         {legendItems.map((item, index) => (
           <Box
             key={index}
             display="flex"
             alignItems="center"
-            gap={1}
+            gap={0.75}
             sx={{
-              mb: 1,
               px: 1,
-              py: 0.5,
+              py: 0.25,
               borderRadius: 1,
               backgroundColor: "#f9f9f9",
               border: `1px solid ${theme.palette.divider}`,
@@ -333,8 +338,8 @@ const CalendarLegend = () => {
           >
             <Box
               sx={{
-                width: 18,
-                height: 18,
+                width: 16,
+                height: 16,
                 backgroundColor: item.color,
                 borderRadius: "50%",
                 display: "flex",
@@ -342,9 +347,9 @@ const CalendarLegend = () => {
                 justifyContent: "center",
               }}
             >
-              {React.cloneElement(item.icon, { sx: { fontSize: 12, color: "#fff" } })}
+              {React.cloneElement(item.icon, { sx: { fontSize: 11, color: "#fff" } })}
             </Box>
-            <Typography variant="caption" sx={{ fontWeight: 500 }}>
+            <Typography variant="caption" sx={{ fontWeight: 500, fontSize: "0.75rem" }}>
               {item.label}
             </Typography>
           </Box>
@@ -623,12 +628,13 @@ const [selectedDate, setSelectedDate] = useState(new Date())
 
   // Fetch today's attendance
 const fetchTodayAttendance = async (date = new Date()) => {
+  if (!date || isNaN(new Date(date).getTime())) return;
   setTodayLoading(true)
   try {
     console.log("Fetching attendance for date:", format(date, "yyyy-MM-dd"))
     
     const response = await axios.get(
-      `https://namami-infotech.com/NIKHILOFFSET/src/attendance/get_today_attendance.php`,
+      `${SRC_BASE_URL}/attendance/get_today_attendance.php`,
       { 
         params: { 
           date: format(date, "yyyy-MM-dd")
@@ -662,7 +668,7 @@ const fetchTodayAttendance = async (date = new Date()) => {
       console.log("Fetching attendance for EmpId:", selectedEmpId);
 
       const response = await axios.get(
-        `https://namami-infotech.com/NIKHILOFFSET/src/attendance/view_attendance.php`,
+        `${SRC_BASE_URL}/attendance/view_attendance.php`,
         {
           params: { EmpId: selectedEmpId },
           timeout: 10000,
@@ -751,7 +757,7 @@ const fetchTodayAttendance = async (date = new Date()) => {
       console.log("Fetching holidays for Tenent_Id:", user.tenent_id);
 
       const response = await axios.get(
-        `https://namami-infotech.com/NIKHILOFFSET/src/holiday/view_holiday.php?Tenent_Id=${user.tenent_id}`,
+        `${SRC_BASE_URL}/holiday/view_holiday.php?Tenent_Id=${user.tenent_id}`,
         { timeout: 10000 }
       );
 
@@ -775,7 +781,7 @@ const fetchTodayAttendance = async (date = new Date()) => {
       console.log("Fetching leaves for empId:", empId);
 
       const response = await axios.get(
-        `https://namami-infotech.com/NIKHILOFFSET/src/leave/get_leave.php?empId=${empId}`,
+        `${SRC_BASE_URL}/leave/get_leave.php?empId=${empId}`,
         { timeout: 10000 }
       );
 
@@ -800,7 +806,7 @@ const fetchTodayAttendance = async (date = new Date()) => {
           console.log("Fetching employees for Tenent_Id:", user.tenent_id);
 
           const response = await axios.get(
-            `https://namami-infotech.com/NIKHILOFFSET/src/employee/list_employee.php?Tenent_Id=${user.tenent_id}`,
+            `${SRC_BASE_URL}/employee/list_employee.php?Tenent_Id=${user.tenent_id}`,
             { timeout: 10000 }
           );
 
@@ -1107,154 +1113,199 @@ const fetchTodayAttendance = async (date = new Date()) => {
     >
       <Box sx={{ width: "100%", maxWidth: 1800 }}>
         <Paper
-          sx={{ p: { xs: 1.5, md: 2 }, mb: 3, borderRadius: 2, boxShadow: 2 }}
+          elevation={1}
+          sx={{
+            p: { xs: 1.25, sm: 1.5 },
+            mb: 1.25,
+            borderRadius: 2,
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1.25,
+          }}
         >
-          <Box
-            display="flex"
-            flexDirection={{ xs: "column", md: "row" }}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", md: "center" }}
-            gap={1.5}
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight: 700,
+              color: "#0F172A",
+              fontSize: { xs: "1rem", sm: "1.1rem" },
+              whiteSpace: "nowrap",
+            }}
           >
-            <Typography
-              variant="h5"
-              fontWeight="bold"
-              sx={{ color: "#8d0638ff" }}
-            >
-              Attendance Management
-            </Typography>
+            Attendance Management
+          </Typography>
 
-            <Grid container spacing={1.5} alignItems="center">
-              {user.role === "Admin" && (
-                <Grid item xs={12} sm={6} md={3}>
-                  <Autocomplete
-                    options={employees}
-                    getOptionLabel={(option) =>
-                      `${option.Name} (${option.EmpId})`
-                    }
-                    value={
-                      employees.find((emp) => emp.EmpId === selectedEmpId) ||
-                      null
-                    }
-                    onChange={(e, newValue) => {
-                      setSelectedEmpId(newValue ? newValue.EmpId : "");
-                      setSelectedEmployee(newValue);
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: 1,
+              flex: { xs: "1 1 100%", lg: "1 1 auto" },
+              justifyContent: { xs: "flex-start", lg: "flex-end" },
+            }}
+          >
+            {user.role === "Admin" && (
+              <Autocomplete
+                size="small"
+                sx={{ minWidth: { xs: "100%", sm: 230 }, maxWidth: { sm: 260 } }}
+                options={employees}
+                getOptionLabel={(option) =>
+                  `${option.Name} (${option.EmpId})`
+                }
+                value={
+                  employees.find((emp) => emp.EmpId === selectedEmpId) || null
+                }
+                onChange={(e, newValue) => {
+                  setSelectedEmpId(newValue ? newValue.EmpId : "");
+                  setSelectedEmployee(newValue);
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Select Employee"
+                    variant="outlined"
+                    size="small"
+                    InputProps={{
+                      ...params.InputProps,
+                      startAdornment: (
+                        <Person sx={{ mr: 0.5, color: "text.secondary", fontSize: 18 }} />
+                      ),
                     }}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Select Employee"
-                        variant="outlined"
-                        size="small"
-                        InputProps={{
-                          ...params.InputProps,
-                          startAdornment: (
-                            <Person sx={{ mr: 1, color: "text.secondary" }} />
-                          ),
-                        }}
-                      />
-                    )}
-                    loading={loading}
                   />
-                </Grid>
-              )}
+                )}
+                loading={loading}
+              />
+            )}
 
-              <Grid item xs={6} sm={3} md={2}>
-                <FormControl fullWidth size="small">
-                  <InputLabel>Month</InputLabel>
-                  <Select
-                    value={selectedMonth}
-                    label="Month"
-                    onChange={(e) => setSelectedMonth(e.target.value)}
-                  >
-                    {months.map((month) => (
-                      <MenuItem key={month.value} value={month.value}>
-                        {month.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
+            <FormControl size="small" sx={{ minWidth: 120 }}>
+              <InputLabel>Month</InputLabel>
+              <Select
+                value={selectedMonth}
+                label="Month"
+                onChange={(e) => setSelectedMonth(e.target.value)}
+              >
+                {months.map((month) => (
+                  <MenuItem key={month.value} value={month.value}>
+                    {month.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
 
-              <Grid item xs={6} sm={3} md={2}>
-                <FormControl fullWidth size="small">
-                  <InputLabel>Year</InputLabel>
-                  <Select
-                    value={selectedYear}
-                    label="Year"
-                    onChange={(e) => setSelectedYear(e.target.value)}
-                  >
-                    {years.map((year) => (
-                      <MenuItem key={year} value={year}>
-                        {year}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
+            <FormControl size="small" sx={{ minWidth: 90 }}>
+              <InputLabel>Year</InputLabel>
+              <Select
+                value={selectedYear}
+                label="Year"
+                onChange={(e) => setSelectedYear(e.target.value)}
+              >
+                {years.map((year) => (
+                  <MenuItem key={year} value={year}>
+                    {year}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
 
-              <Grid item xs={12} sm={6} md={2}>
-                <Stack direction="row" spacing={0.5}>
-                  <Button
-                    variant={viewMode === "calendar" ? "contained" : "outlined"}
-                    onClick={() => setViewMode("calendar")}
-                    size="small"
-                  >
-                    <CalendarToday fontSize="small" />
-                  </Button>
-                  <Button
-                    variant={viewMode === "list" ? "contained" : "outlined"}
-                    onClick={() => setViewMode("list")}
-                    size="small"
-                  >
-                    <FilterList fontSize="small" />
-                  </Button>
-                </Stack>
-              </Grid>
+            <Tooltip title="Calendar View">
+              <Button
+                variant={viewMode === "calendar" ? "contained" : "outlined"}
+                onClick={() => {
+                  setActiveTab(0);
+                  setViewMode("calendar");
+                }}
+                size="small"
+                startIcon={<CalendarToday fontSize="small" />}
+                sx={{
+                  height: 38,
+                  bgcolor: viewMode === "calendar" ? "#344C7D" : "transparent",
+                  borderColor: "#CBD5E1",
+                  color: viewMode === "calendar" ? "#fff" : "#334155",
+                }}
+              >
+                Calendar
+              </Button>
+            </Tooltip>
 
-              <Grid item xs={12} sm={6} md={3}>
-                <Stack
-                  direction="row"
-                  spacing={0.5}
-                  justifyContent={{ xs: "flex-start", md: "flex-end" }}
+            <Tooltip title="List View">
+              <Button
+                variant={viewMode === "list" ? "contained" : "outlined"}
+                onClick={() => {
+                  setActiveTab(0);
+                  setViewMode("list");
+                }}
+                size="small"
+                startIcon={<FilterList fontSize="small" />}
+                sx={{
+                  height: 38,
+                  bgcolor: viewMode === "list" ? "#344C7D" : "transparent",
+                  borderColor: "#CBD5E1",
+                  color: viewMode === "list" ? "#fff" : "#334155",
+                }}
+              >
+                List
+              </Button>
+            </Tooltip>
+
+            {user.role === "Admin" && (
+              <Tooltip title="Regularise Attendance">
+                <Button
+                  variant="outlined"
+                  onClick={regularise}
+                  size="small"
+                  startIcon={<Settings fontSize="small" />}
+                  sx={{
+                    height: 38,
+                    borderColor: "#CBD5E1",
+                    color: "#334155",
+                  }}
                 >
-                  {user.role === "Admin" && (
-                    <Button
-                      variant="outlined"
-                      onClick={regularise}
-                      size="small"
-                    >
-                      <Settings fontSize="small" />
-                    </Button>
-                  )}
-                  <Button
-                    variant="contained"
-                    onClick={activeTab === 0 ? exportToCsv : exportTodayToCsv}
-                    disabled={
-                      activeTab === 0
-                        ? filteredActivities.length === 0
-                        : todayAttendance.length === 0
-                    }
-                    size="small"
-                  >
-                    <Download fontSize="small" />
-                  </Button>
-                  <Tooltip title="Refresh Data">
-                    <IconButton
-                      onClick={refreshData}
-                      disabled={loading || todayLoading}
-                      size="small"
-                    >
-                      {loading || todayLoading ? (
-                        <CircularProgress size={18} />
-                      ) : (
-                        <Refresh fontSize="small" />
-                      )}
-                    </IconButton>
-                  </Tooltip>
-                </Stack>
-              </Grid>
-            </Grid>
+                  Regularise
+                </Button>
+              </Tooltip>
+            )}
+
+            <Button
+              variant="contained"
+              onClick={activeTab === 0 ? exportToCsv : exportTodayToCsv}
+              disabled={
+                activeTab === 0
+                  ? filteredActivities.length === 0
+                  : todayAttendance.length === 0
+              }
+              size="small"
+              startIcon={<Download fontSize="small" />}
+              sx={{
+                height: 38,
+                bgcolor: "#F69320",
+                "&:hover": { bgcolor: "#D4770E" },
+              }}
+            >
+              Export
+            </Button>
+
+            <Tooltip title="Refresh Data">
+              <IconButton
+                onClick={refreshData}
+                disabled={loading || todayLoading}
+                size="small"
+                sx={{
+                  border: "1px solid #E2E8F0",
+                  borderRadius: 1.5,
+                  width: 38,
+                  height: 38,
+                }}
+              >
+                {loading || todayLoading ? (
+                  <CircularProgress size={18} />
+                ) : (
+                  <Refresh fontSize="small" />
+                )}
+              </IconButton>
+            </Tooltip>
           </Box>
         </Paper>
 
@@ -1278,16 +1329,20 @@ const fetchTodayAttendance = async (date = new Date()) => {
         )}
 
         {/* Tabs for switching between views */}
-        <Paper sx={{ mb: 2, borderRadius: 2, boxShadow: 1 }}>
+        <Paper sx={{ mb: 1.25, borderRadius: 2, boxShadow: 1, overflow: "hidden" }}>
           <Tabs
             value={activeTab}
             onChange={handleTabChange}
             variant="fullWidth"
             sx={{
-              borderBottom: 1,
-              borderColor: "divider",
+              minHeight: 40,
               "& .MuiTab-root": {
-                minHeight: 48,
+                minHeight: 40,
+                py: 0.5,
+              },
+              "& .MuiTabs-indicator": {
+                height: 3,
+                borderRadius: "3px 3px 0 0",
               },
             }}
           >
@@ -1307,7 +1362,7 @@ const fetchTodayAttendance = async (date = new Date()) => {
         {activeTab === 0 ? (
           <>
             {/* Summary Cards for History View */}
-            <Grid container spacing={1} sx={{ mb: 2 }}>
+            <Grid container spacing={1} sx={{ mb: 1.25 }}>
               <Grid item xs={6} sm={3}>
                 <Card
                   sx={{
@@ -1847,17 +1902,16 @@ const fetchTodayAttendance = async (date = new Date()) => {
                   )}
 
                   {filteredActivities.length > 0 && (
-                    <TablePagination
-                      rowsPerPageOptions={[5, 10, 25]}
-                      component="div"
-                      count={filteredActivities.length}
-                      rowsPerPage={rowsPerPage}
+                    <PaginationBar
                       page={page}
-                      onPageChange={(event, newPage) => setPage(newPage)}
-                      onRowsPerPageChange={(event) => {
-                        setRowsPerPage(Number.parseInt(event.target.value, 10));
+                      totalRecords={filteredActivities.length}
+                      rowsPerPage={rowsPerPage}
+                      onPageChange={(newPage) => setPage(newPage)}
+                      onRowsPerPageChange={(newLimit) => {
+                        setRowsPerPage(newLimit);
                         setPage(0);
                       }}
+                      rowsPerPageOptions={[5, 10, 25]}
                     />
                   )}
                 </Box>
@@ -2360,19 +2414,16 @@ const fetchTodayAttendance = async (date = new Date()) => {
                 )}
 
                 {todayAttendance.length > 0 && (
-                  <TablePagination
-                    rowsPerPageOptions={[5, 10, 25]}
-                    component="div"
-                    count={todayAttendance.length}
-                    rowsPerPage={todayRowsPerPage}
+                  <PaginationBar
                     page={todayPage}
-                    onPageChange={(event, newPage) => setTodayPage(newPage)}
-                    onRowsPerPageChange={(event) => {
-                      setTodayRowsPerPage(
-                        Number.parseInt(event.target.value, 10)
-                      );
+                    totalRecords={todayAttendance.length}
+                    rowsPerPage={todayRowsPerPage}
+                    onPageChange={(newPage) => setTodayPage(newPage)}
+                    onRowsPerPageChange={(newLimit) => {
+                      setTodayRowsPerPage(newLimit);
                       setTodayPage(0);
                     }}
+                    rowsPerPageOptions={[5, 10, 25]}
                   />
                 )}
               </Box>

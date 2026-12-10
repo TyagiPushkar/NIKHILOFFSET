@@ -24,8 +24,10 @@ import {
 } from "@mui/material"
 import { useNavigate } from "react-router-dom"
 import { Search, Plus, Edit, X } from "lucide-react"
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
-const API_URL = "https://namami-infotech.com/NIKHILOFFSET/src/participant"
+const API_URL = `${SRC_BASE_URL}/participant`
 const ROWS_PER_PAGE_OPTIONS = [5, 10, 15]
 const DEFAULT_ROWS_PER_PAGE = 15
 
@@ -418,26 +420,15 @@ const ParticipantList = () => {
         </Table>
       </TableContainer>
 
-      <TablePagination
-        component="div"
-        count={filteredRecords.length}
+      <PaginationBar
         page={state.page}
+        totalRecords={filteredRecords.length}
         rowsPerPage={state.rowsPerPage}
-        onPageChange={handleChangePage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
+        onPageChange={(newPage) => handleChangePage(null, newPage)}
+        onRowsPerPageChange={(newLimit) =>
+          handleChangeRowsPerPage({ target: { value: newLimit } })
+        }
         rowsPerPageOptions={ROWS_PER_PAGE_OPTIONS}
-        sx={{
-          ".MuiTablePagination-selectIcon": {
-            color: "#344C7D",
-          },
-          ".MuiTablePagination-select": {
-            fontWeight: 500,
-          },
-          ".Mui-selected": {
-            backgroundColor: "#344C7D !important",
-            color: "white",
-          },
-        }}
       />
     </Box>
   )

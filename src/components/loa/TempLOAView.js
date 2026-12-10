@@ -12,6 +12,7 @@ import {
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import logo from "../../assets/images (1).png";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function TempLoaView() {
   const { activityId } = useParams();
@@ -32,10 +33,10 @@ function TempLoaView() {
       try {
         const [detailsRes, checkpointsRes] = await Promise.all([
           axios.get(
-            `https://namami-infotech.com/NIKHILOFFSET/src/menu/get_transaction_dtl.php?activityId=${encodeURIComponent(activityId)}`
+            `${SRC_BASE_URL}/menu/get_transaction_dtl.php?activityId=${encodeURIComponent(activityId)}`
           ),
           axios.get(
-            `https://namami-infotech.com/NIKHILOFFSET/src/menu/get_checkpoints.php`
+            `${SRC_BASE_URL}/menu/get_checkpoints.php`
           ),
         ]);
 

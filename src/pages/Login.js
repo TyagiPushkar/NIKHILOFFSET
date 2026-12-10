@@ -19,12 +19,9 @@ import {
 } from "@mui/material";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { authApi } from "../routes/auth/authApi";
 import { useAuth } from "../components/auth/AuthContext";
 import logo from "../assets/images (1).png";
-
-
-const API_URL = "https://namami-infotech.com/NIKHILOFFSET/src/auth";
 
 export default function LoginPage() {
   const [empId, setEmpId] = useState("");
@@ -48,7 +45,7 @@ export default function LoginPage() {
     setError("");
 
     try {
-      const response = await axios.post(`${API_URL}/web_login.php`, {
+      const response = await authApi.webLogin({
         EmpId: empId,
         password: password,
       });
@@ -76,7 +73,7 @@ export default function LoginPage() {
     setForgotPasswordSuccess("");
 
     try {
-      const response = await axios.post(`${API_URL}/forget_password.php`, {
+      const response = await authApi.forgetPassword({
         email: forgotEmail,
       });
 

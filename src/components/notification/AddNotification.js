@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Dialog, DialogActions, DialogContent, DialogTitle, Button, TextField, Input } from '@mui/material';
 import axios from 'axios';
 import { useAuth } from '../auth/AuthContext';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function AddNotification({ open, onClose, onNotificationAdded }) {
     const {user}=useAuth()
@@ -37,7 +38,7 @@ function AddNotification({ open, onClose, onNotificationAdded }) {
 
             // Send POST request to backend
             const response = await axios.post(
-                'https://namami-infotech.com/NIKHILOFFSET/src/notification/add_notification.php',
+                `${SRC_BASE_URL}/notification/add_notification.php`,
                 formData,
                 {
                     headers: {

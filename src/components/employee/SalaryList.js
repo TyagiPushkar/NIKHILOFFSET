@@ -19,6 +19,7 @@ import {
     // IconButton,
 } from '@mui/material';
 import GetAppIcon from '@mui/icons-material/GetApp';
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function SalaryList() {
     const [salaries, setSalaries] = useState([]);
@@ -27,7 +28,7 @@ function SalaryList() {
 
     const fetchSalaries = async (month, year) => {
         try {
-            const response = await axios.get(`https://namami-infotech.com/NIKHILOFFSET/src/salary/salary_records.php?month=${month}&year=${year}`);
+            const response = await axios.get(`${SRC_BASE_URL}/salary/salary_records.php?month=${month}&year=${year}`);
             if (response.data.success) {
                 setSalaries(response.data.data);
             } else {

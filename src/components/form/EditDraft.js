@@ -23,6 +23,7 @@ import {
   Container,
 } from "@mui/material"
 import { useNavigate, useParams } from "react-router-dom"
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function EditDraft() {
   const { ActivityId } = useParams()
@@ -227,9 +228,9 @@ useEffect(() => {
     const fetchData = async () => {
       setLoading(true)
       try {
-        const menuRes = await axios.get("https://namami-infotech.com/NIKHILOFFSET/src/menu/get_menu.php")
-        const checkpointRes = await axios.get("https://namami-infotech.com/NIKHILOFFSET/src/menu/get_checkpoints.php")
-        const typeRes = await axios.get("https://namami-infotech.com/NIKHILOFFSET/src/menu/get_types.php")
+        const menuRes = await axios.get(`${SRC_BASE_URL}/menu/get_menu.php`)
+        const checkpointRes = await axios.get(`${SRC_BASE_URL}/menu/get_checkpoints.php`)
+        const typeRes = await axios.get(`${SRC_BASE_URL}/menu/get_types.php`)
 
         const checkpointIds = menuRes.data.data[0].CheckpointId.split(";").map((p) =>
           p.split(",").map((id) => Number.parseInt(id)),
@@ -241,7 +242,7 @@ useEffect(() => {
 
         if (ActivityId) {
           const transRes = await axios.get(
-            `https://namami-infotech.com/NIKHILOFFSET/src/menu/get_transaction_dtl.php?activityId=${ActivityId}`,
+            `${SRC_BASE_URL}/menu/get_transaction_dtl.php?activityId=${ActivityId}`,
           )
 
           const existingData = {}
@@ -471,7 +472,7 @@ useEffect(() => {
             console.log("Sending text data to API:", textData)
 
             // Use update_transaction.php instead of add_transaction.php
-            await axios.post("https://namami-infotech.com/NIKHILOFFSET/src/menu/update_transaction.php", {
+            await axios.post(`${SRC_BASE_URL}/menu/update_transaction.php`, {
               menuId,
               ActivityId,
               LatLong: latLong,
@@ -482,7 +483,7 @@ useEffect(() => {
             // Only send image data if there are actually new/changed images
             if (Object.keys(imageData).length > 0) {
               console.log("Sending updated image data:", Object.keys(imageData))
-              await axios.post("https://namami-infotech.com/NIKHILOFFSET/src/menu/add_image.php", {
+              await axios.post(`${SRC_BASE_URL}/menu/add_image.php`, {
                 menuId,
                 ActivityId,
                 LatLong: latLong,

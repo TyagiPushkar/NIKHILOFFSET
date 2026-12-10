@@ -1,11 +1,27 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  Box,
+  Button,
+  TextField,
+  InputAdornment,
+  IconButton,
+  Paper,
+  Typography,
+} from "@mui/material";
+import {
+  Search as SearchIcon,
+  Close as CloseIcon,
+  Add as AddIcon,
+} from "@mui/icons-material";
+import { clientsApi } from "../../routes/clients/clientsApi";
+import PaginationBar from "../common/PaginationBar";
 import "./ClientList.css";
 
 function ClientList() {
   const [clients, setClients] = useState([]);
-  const [filteredClients, setFilteredClients] = useState([]);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
@@ -19,19 +35,24 @@ function ClientList() {
 
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchClients();
-  }, []);
-
-  const fetchClients = async () => {
+  const fetchClients = useCallback(async () => {
     try {
-      const response = await axios.get(
-        "https://namami-infotech.com/NIKHILOFFSET/src/clients/clients.php"
-      );
+      const response = await clientsApi.getClients({
+        page: page + 1,
+        limit: rowsPerPage,
+        search: searchTerm,
+      });
 
       if (response.data.success) {
-        setClients(response.data.data);
-        setFilteredClients(response.data.data);
+        const list = response.data.data || [];
+        setClients(list);
+        if (response.data.pagination) {
+          setTotalRecords(response.data.pagination.total || 0);
+          setTotalPages(response.data.pagination.totalPages || 1);
+        } else {
+          setTotalRecords(list.length);
+          setTotalPages(Math.max(1, Math.ceil(list.length / rowsPerPage)));
+        }
       } else {
         setError("No clients found.");
       }
@@ -40,31 +61,23 @@ function ClientList() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, rowsPerPage, searchTerm]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchClients();
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [fetchClients]);
 
   const handleSearch = (e) => {
-    const value = e.target.value.toLowerCase();
-    setSearchTerm(value);
-
-    const filtered = clients.filter((client) => {
-      const fullName = `${client.FirstName} ${client.LastName}`.toLowerCase();
-      return (
-        fullName.includes(value) ||
-        (client.Email?.toLowerCase().includes(value)) ||
-        (client.CompanyName?.toLowerCase().includes(value))
-      );
-    });
-
-    setFilteredClients(filtered);
+    setSearchTerm(e.target.value);
     setPage(0);
   };
 
   const handleChangePage = (newPage) => setPage(newPage);
 
-  const totalPages = Math.ceil(filteredClients.length / rowsPerPage);
-  const startIndex = page * rowsPerPage;
-  const endIndex = startIndex + rowsPerPage;
-  const currentRecords = filteredClients.slice(startIndex, endIndex);
+  const currentRecords = clients;
 
   const handleEdit = (client) => {
     console.log("Editing client:", client); // Debug log
@@ -105,15 +118,7 @@ function ClientList() {
 
       console.log("Sending update data:", updateData); // Debug log
 
-      const response = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/clients/clients.php",
-        updateData,
-        {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded'
-          }
-        }
-      );
+      const response = await clientsApi.saveClient(updateData);
 
       console.log("Server response:", response.data); // Debug log
 
@@ -141,31 +146,74 @@ function ClientList() {
   }
 
   return (
-    <div className="tender-list-container">
-      <div className="tender-list-header">
-        <div className="tender-list-actions">
-          <h2 className="tender-list-title">Client List</h2>
-          
-          {/* Search Input */}
-          <div className="search-container">
-            <input
-              type="text"
-              placeholder="Search clients by name, email, or company..."
-              value={searchTerm}
-              onChange={handleSearch}
-              className="search-input"
-            />
-            <span className="search-icon">🔍</span>
-          </div>
+    <Box className="tender-list-container" sx={{ p: { xs: 1.5, sm: 2.5 } }}>
+      <Paper
+        elevation={1}
+        sx={{
+          p: { xs: 1.5, sm: 2 },
+          mb: 2,
+          display: "flex",
+          flexDirection: { xs: "column", sm: "row" },
+          alignItems: { xs: "stretch", sm: "center" },
+          justifyContent: "space-between",
+          gap: 1.5,
+        }}
+      >
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: "#0F172A" }}>
+            Client List
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            Manage client accounts and contact details
+          </Typography>
+        </Box>
 
-          <button
-            className="action-button new-tender-button"
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { xs: "stretch", sm: "center" },
+            gap: 1.5,
+          }}
+        >
+          <TextField
+            size="small"
+            placeholder="Search clients by name, email, or company..."
+            value={searchTerm}
+            onChange={handleSearch}
+            sx={{ minWidth: { sm: 280 } }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" color="action" />
+                </InputAdornment>
+              ),
+              endAdornment: searchTerm ? (
+                <InputAdornment position="end">
+                  <IconButton
+                    size="small"
+                    onClick={() => {
+                      setSearchTerm("");
+                      setPage(0);
+                    }}
+                  >
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                </InputAdornment>
+              ) : null,
+            }}
+          />
+
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
             onClick={() => navigate("/add-client")}
+            sx={{ bgcolor: "#F69320", "&:hover": { bgcolor: "#D4770E" }, whiteSpace: "nowrap" }}
           >
             Add Client
-          </button>
-        </div>
-      </div>
+          </Button>
+        </Box>
+      </Paper>
 
       {error && <div className="error-message">{error}</div>}
 
@@ -210,25 +258,17 @@ function ClientList() {
         </table>
       </div>
 
-      <div className="pagination">
-        <button
-          className="pagination-button"
-          disabled={page === 0}
-          onClick={() => handleChangePage(page - 1)}
-        >
-          Previous
-        </button>
-        <span className="page-info">
-          Page {page + 1} of {totalPages || 1}
-        </span>
-        <button
-          className="pagination-button"
-          disabled={page >= totalPages - 1}
-          onClick={() => handleChangePage(page + 1)}
-        >
-          Next
-        </button>
-      </div>
+      <PaginationBar
+        page={page}
+        totalPages={totalPages}
+        totalRecords={totalRecords}
+        rowsPerPage={rowsPerPage}
+        onPageChange={(newPage) => handleChangePage(newPage)}
+        onRowsPerPageChange={(newLimit) => {
+          setRowsPerPage(newLimit);
+          setPage(0);
+        }}
+      />
 
       {/* Edit Dialog */}
       {openDialog && editClientData && (
@@ -359,7 +399,7 @@ function ClientList() {
           </div>
         </div>
       )}
-    </div>
+    </Box>
   );
 }
 

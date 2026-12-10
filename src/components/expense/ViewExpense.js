@@ -19,6 +19,8 @@ import axios from 'axios';
 import CheckIcon from '@mui/icons-material/Check';
 import CancelIcon from '@mui/icons-material/Cancel';
 import { useAuth } from '../auth/AuthContext';
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 function ViewExpense() {
     const { user } = useAuth();
@@ -40,7 +42,7 @@ function ViewExpense() {
     useEffect(() => {
     const fetchEmployeeData = async () => {
         try {
-            const response = await axios.get('https://namami-infotech.com/NIKHILOFFSET/src/employee/list_employee.php', {
+            const response = await axios.get(`${SRC_BASE_URL}/employee/list_employee.php`, {
                 params: { Tenent_Id: user.tenent_id }
             });
 
@@ -71,7 +73,7 @@ useEffect(() => {
                 return;
             }
 
-            const response = await axios.get('https://namami-infotech.com/NIKHILOFFSET/src/expense/get_expense.php', {
+            const response = await axios.get(`${SRC_BASE_URL}/expense/get_expense.php`, {
                 params: { EmpId: user.emp_id, role: user.role }
             });
 
@@ -139,7 +141,7 @@ useEffect(() => {
 
     const handleStatusChange = async (detailId, status) => {
         try {
-            const response = await axios.post('https://namami-infotech.com/NIKHILOFFSET/src/expense/update_expense.php', {
+            const response = await axios.post(`${SRC_BASE_URL}/expense/update_expense.php`, {
                 detailId,
                 status,
                 role: user.role
@@ -259,20 +261,18 @@ useEffect(() => {
                                 </TableRow>
                             ))}
                     </TableBody>
-                    <TableFooter>
-                        <TableRow>
-                            <TablePagination
-                                rowsPerPageOptions={[5, 10, 25]}
-                                count={expenses.length}
-                                rowsPerPage={rowsPerPage}
-                                page={page}
-                                onPageChange={handleChangePage}
-                                onRowsPerPageChange={handleChangeRowsPerPage}
-                            />
-                        </TableRow>
-                    </TableFooter>
                 </Table>
             </TableContainer>
+            <PaginationBar
+                page={page}
+                totalRecords={expenses.length}
+                rowsPerPage={rowsPerPage}
+                onPageChange={(newPage) => handleChangePage(null, newPage)}
+                onRowsPerPageChange={(newLimit) =>
+                    handleChangeRowsPerPage({ target: { value: newLimit } })
+                }
+                rowsPerPageOptions={[5, 10, 25]}
+            />
         </Box>
     );
 }

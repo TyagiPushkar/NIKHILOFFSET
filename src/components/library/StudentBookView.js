@@ -19,6 +19,7 @@ import IssueBookDialog from "./IssueBookDialog";
 import KeyboardReturnIcon from "@mui/icons-material/KeyboardReturn";
 import AddIcon from "@mui/icons-material/Add";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 const StudentBooksView = () => {
   const { studentId } = useParams();
@@ -34,7 +35,7 @@ const StudentBooksView = () => {
   const fetchStudentAndBooks = async () => {
     try {
       const studentRes = await axios.get(
-        `https://namami-infotech.com/NIKHILOFFSET/src/students/get_student_id.php?StudentId=${studentId}`,
+        `${SRC_BASE_URL}/students/get_student_id.php?StudentId=${studentId}`,
       );
 
       if (studentRes.data.success && studentRes.data.data) {
@@ -42,7 +43,7 @@ const StudentBooksView = () => {
         setStudentData(student);
 
         const issuedRes = await axios.get(
-          `https://namami-infotech.com/NIKHILOFFSET/src/library/get_library_transaction.php?StudentId=${studentId}`,
+          `${SRC_BASE_URL}/library/get_library_transaction.php?StudentId=${studentId}`,
         );
 
         if (issuedRes.data.success && issuedRes.data.data) {
@@ -51,7 +52,7 @@ const StudentBooksView = () => {
           const bookDetailsRes = await Promise.all(
             issuedRes.data.data.map(async (transaction) => {
               const bookRes = await axios.get(
-                `https://namami-infotech.com/NIKHILOFFSET/src/library/get_book.php?BookId=${transaction.BookId}`,
+                `${SRC_BASE_URL}/library/get_book.php?BookId=${transaction.BookId}`,
               );
               return bookRes.data.success ? bookRes.data.data[0] : null;
             }),
@@ -60,7 +61,7 @@ const StudentBooksView = () => {
         }
 
         const returnedRes = await axios.get(
-          `https://namami-infotech.com/NIKHILOFFSET/src/library/get_library_history.php?StudentId=${studentId}`,
+          `${SRC_BASE_URL}/library/get_library_history.php?StudentId=${studentId}`,
         );
 
         if (returnedRes.data.success && returnedRes.data.data) {
@@ -69,7 +70,7 @@ const StudentBooksView = () => {
           const returnedBookDetailsRes = await Promise.all(
             returnedRes.data.data.map(async (transaction) => {
               const bookRes = await axios.get(
-                `https://namami-infotech.com/NIKHILOFFSET/src/library/get_book.php?BookId=${transaction.BookId}`,
+                `${SRC_BASE_URL}/library/get_book.php?BookId=${transaction.BookId}`,
               );
               return bookRes.data.success ? bookRes.data.data[0] : null;
             }),
@@ -122,7 +123,7 @@ const StudentBooksView = () => {
 
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/library/return_book.php", // Assuming you create this API
+        `${SRC_BASE_URL}/library/return_book.php`, // Assuming you create this API
         {
           StudentId: studentId,
           TransactionIds: selectedTransactions,

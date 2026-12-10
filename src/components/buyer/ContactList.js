@@ -26,6 +26,8 @@ import {
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { Search, Plus, Edit, X } from "lucide-react";
+import { SRC_BASE_URL } from "../../routes/apiClient";
+import PaginationBar from "../common/PaginationBar";
 
 function ContactList() {
   const [tempRecords, setTempRecords] = useState([]);
@@ -49,7 +51,7 @@ function ContactList() {
     const fetchTempData = async () => {
       try {
         const response = await axios.get(
-          "https://namami-infotech.com/NIKHILOFFSET/src/buyer/contact_station_list.php"
+          `${SRC_BASE_URL}/buyer/contact_station_list.php`
         );
         if (response.data.success) {
           setTempRecords(response.data.data);
@@ -136,7 +138,7 @@ function ContactList() {
   
     try {
       const response = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/buyer/edit_contact_station.php",
+        `${SRC_BASE_URL}/buyer/edit_contact_station.php`,
         payload
       );
   
@@ -395,26 +397,15 @@ function ContactList() {
         </Table>
       </TableContainer>
 
-      <TablePagination
-        component="div"
-        count={filteredRecords.length}
+      <PaginationBar
         page={page}
+        totalRecords={filteredRecords.length}
         rowsPerPage={rowsPerPage}
-        onPageChange={handleChangePage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
+        onPageChange={(newPage) => handleChangePage(null, newPage)}
+        onRowsPerPageChange={(newLimit) =>
+          handleChangeRowsPerPage({ target: { value: newLimit } })
+        }
         rowsPerPageOptions={[5, 10, 15]}
-        sx={{
-          ".MuiTablePagination-selectIcon": {
-            color: "#344C7D",
-          },
-          ".MuiTablePagination-select": {
-            fontWeight: 500,
-          },
-          ".Mui-selected": {
-            backgroundColor: "#344C7D !important",
-            color: "white",
-          },
-        }}
       />
     </Box>
   );

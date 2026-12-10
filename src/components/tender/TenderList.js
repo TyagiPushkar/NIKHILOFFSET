@@ -1,225 +1,295 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import * as XLSX from "xlsx";
+import {
+  Box,
+  Button,
+  TextField,
+  InputAdornment,
+  IconButton,
+  Typography,
+  Paper,
+  Alert,
+  CircularProgress,
+} from "@mui/material";
+import {
+  Search as SearchIcon,
+  Close as CloseIcon,
+  Add as AddIcon,
+} from "@mui/icons-material";
 import "./TenderList.css";
+import { menuApi } from "../../routes/menu/menuApi";
+import { taskApi } from "../../routes/task/taskApi";
+import PaginationBar from "../common/PaginationBar";
 
 function TenderList() {
-  const [tempRecords, setTempRecords] = useState([]);
-  const [filteredRecords, setFilteredRecords] = useState([]);
-  const [taskStatus, setTaskStatus] = useState({}); // Store task status by activityId
+  const [records, setRecords] = useState([]);
+  const [taskStatus, setTaskStatus] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(15);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalRecords, setTotalRecords] = useState(0);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // Fetch both temp data and task data in parallel
-        const [tempResponse, taskResponse] = await Promise.all([
-          axios.get("https://namami-infotech.com/NIKHILOFFSET/src/menu/get_temp.php?menuId=1"),
-          axios.get("https://namami-infotech.com/NIKHILOFFSET/src/task/get_task.php")
-        ]);
-
-        if (tempResponse.data.success) {
-          setTempRecords(tempResponse.data.data);
-          setFilteredRecords(tempResponse.data.data);
-        } else {
-          setError("No temp data found.");
-        }
-
-        if (taskResponse.data.success) {
-          // Process task data to get latest status for each activityId
-          const statusMap = processTaskData(taskResponse.data.data);
-          setTaskStatus(statusMap);
-        } else {
-          console.warn("No task data found.");
-        }
-      } catch (err) {
-        setError("Failed to fetch data.");
-        console.error("Fetch error:", err);
-      } finally {
-        setLoading(false);
+  const processTaskData = (taskData) => {
+    const statusMap = {};
+    (taskData || []).forEach((task) => {
+      const { activityId, status, milestone, update_date } = task;
+      if (
+        !statusMap[activityId] ||
+        new Date(update_date) > new Date(statusMap[activityId].update_date)
+      ) {
+        statusMap[activityId] = { status, milestone, update_date };
       }
-    };
-    fetchData();
-  }, []);
+    });
+    return statusMap;
+  };
 
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-// Process task data to get the latest status for each activityId
-const processTaskData = (taskData) => {
-  const statusMap = {};
+      const tempResponse = await menuApi.getTemp({
+        menuId: 1,
+        page: page + 1,
+        limit: rowsPerPage,
+        search: searchTerm,
+      });
 
-  taskData.forEach((task) => {
-    const { activityId, status, milestone, update_date } = task;
+      if (tempResponse.data.success) {
+        const list = tempResponse.data.data || [];
+        setRecords(list);
+        if (tempResponse.data.pagination) {
+          setTotalPages(tempResponse.data.pagination.totalPages || 1);
+          setTotalRecords(tempResponse.data.pagination.total || list.length);
+        } else {
+          setTotalPages(Math.max(1, Math.ceil(list.length / rowsPerPage)));
+          setTotalRecords(list.length);
+        }
 
-    // If we haven't seen this activityId, or if this task has a more recent update
-    if (
-      !statusMap[activityId] ||
-      new Date(update_date) > new Date(statusMap[activityId].update_date)
-    ) {
-      statusMap[activityId] = {
-        status,
-        milestone,
-        update_date,
-      };
+        const activityIds = list.map((r) => r.ActivityId).filter(Boolean);
+        if (activityIds.length > 0) {
+          try {
+            const taskResponse = await taskApi.getTask({ activityIds });
+            if (taskResponse.data.success) {
+              setTaskStatus(processTaskData(taskResponse.data.data));
+            } else {
+              setTaskStatus({});
+            }
+          } catch (taskErr) {
+            console.warn("Task fetch warning:", taskErr);
+          }
+        } else {
+          setTaskStatus({});
+        }
+      } else {
+        setRecords([]);
+        setTotalPages(1);
+        setTotalRecords(0);
+        setError(tempResponse.data.message || "No records found.");
+      }
+    } catch (err) {
+      setError("Failed to fetch data.");
+      console.error("Fetch error:", err);
+    } finally {
+      setLoading(false);
     }
-  });
+  }, [page, rowsPerPage, searchTerm]);
 
-  return statusMap;
-};
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchData();
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [fetchData]);
 
-// Get status display for a record
-const getStatusDisplay = (record) => {
-  const taskInfo = taskStatus[record.ActivityId];
+  const getStatusDisplay = (record) => {
+    const taskInfo = taskStatus[record.ActivityId];
 
-  if (!taskInfo) {
-    return { text: "Not Started", className: "status-not-started" };
+    if (!taskInfo) {
+      return { text: "Not Started", className: "status-not-started" };
+    }
+
+    const { status, milestone } = taskInfo;
+
+    switch (status) {
+      case "Complete":
+        return { text: `Completed`, className: "status-complete" };
+      case "Pending":
+        return { text: `WIP - ${milestone}`, className: "status-pending" };
+      case "Hold":
+        return { text: `On Hold - ${milestone}`, className: "status-hold" };
+      default:
+        return {
+          text: `In Progress - ${milestone}`,
+          className: "status-pending",
+        };
+    }
+  };
+
+  const handleSearch = (e) => {
+    setSearchTerm(e.target.value);
+    setPage(0);
+  };
+
+  if (loading && records.length === 0) {
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: 300,
+          gap: 1.5,
+        }}
+      >
+        <CircularProgress color="primary" />
+        <Typography variant="body2" color="text.secondary">
+          Loading job cards...
+        </Typography>
+      </Box>
+    );
   }
 
-  const { status, milestone } = taskInfo;
-
-  switch (status) {
-    case "Complete":
-      return { text: `Completed`, className: "status-complete" };
-    case "Pending":
-      return { text: `WIP - ${milestone}`, className: "status-pending" };
-    case "Hold":
-      return { text: `On Hold - ${milestone}`, className: "status-hold" };
-    default:
-      return {
-        text: `In Progress - ${milestone}`,
-        className: "status-pending",
-      };
-  }
-};
-
-const handleSearch = (e) => {
-  const value = e.target.value.toLowerCase();
-  setSearchTerm(value);
-  const filtered = tempRecords.filter((record) => {
-    const nameEntry = record.chkData?.find((chk) => chk.ChkId === "3");
-    const tenderno = nameEntry?.Value?.toLowerCase() || "";
-    const nameEntry2 = record.chkData?.find((chk) => chk.ChkId === "6");
-    const name = nameEntry2?.Value?.toLowerCase() || "";
-
-    return tenderno.includes(value) || name.includes(value);
-  });
-  setFilteredRecords(filtered);
-  setPage(0);
-};
-
-const handleChangePage = (newPage) => setPage(newPage);
-
-const formatDate = (datetime) => {
-  const dateObj = new Date(datetime);
-  const day = String(dateObj.getDate()).padStart(2, "0");
-  const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-  const year = dateObj.getFullYear();
-  return `${day}/${month}/${year}`;
-};
-
-const totalPages = Math.ceil(filteredRecords.length / rowsPerPage);
-const startIndex = page * rowsPerPage;
-const endIndex = startIndex + rowsPerPage;
-const currentRecords = filteredRecords.slice(startIndex, endIndex);
-
-if (loading) {
   return (
-    <div className="loading-container">
-      <div className="spinner"></div>
-      <p>Loading tenders...</p>
-    </div>
-  );
-}
+    <Box className="tender-list-container" sx={{ p: { xs: 1.5, sm: 2.5 } }}>
+      <Paper
+        elevation={1}
+        sx={{
+          p: { xs: 1.5, sm: 2 },
+          mb: 2,
+          display: "flex",
+          flexDirection: { xs: "column", sm: "row" },
+          alignItems: { xs: "stretch", sm: "center" },
+          justifyContent: "space-between",
+          gap: 1.5,
+        }}
+      >
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: "#0F172A" }}>
+            Job Card List
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            Manage and track all active job cards
+          </Typography>
+        </Box>
 
-return (
-  <div className="tender-list-container">
-    <div className="tender-list-header">
-      <div className="tender-list-actions">
-        <h2 className="tender-list-title">Job Card List</h2>
-        <button
-          className="action-button new-tender-button"
-          onClick={() => navigate("/create-job-card")}
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { xs: "stretch", sm: "center" },
+            gap: 1.5,
+          }}
         >
-          New Job Card
-        </button>
-      </div>
-    </div>
+          <TextField
+            size="small"
+            placeholder="Search job cards..."
+            value={searchTerm}
+            onChange={handleSearch}
+            sx={{ minWidth: { sm: 240 } }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" color="action" />
+                </InputAdornment>
+              ),
+              endAdornment: searchTerm ? (
+                <InputAdornment position="end">
+                  <IconButton
+                    size="small"
+                    onClick={() => {
+                      setSearchTerm("");
+                      setPage(0);
+                    }}
+                  >
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                </InputAdornment>
+              ) : null,
+            }}
+          />
 
-    {error && <div className="error-message">{error}</div>}
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => navigate("/create-job-card")}
+            sx={{ bgcolor: "#344C7D", whiteSpace: "nowrap" }}
+          >
+            New Job Card
+          </Button>
+        </Box>
+      </Paper>
 
-    <div className="table-container">
-      <table className="tender-table">
-        <thead>
-          <tr>
-            <th>Job Name</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {currentRecords.length > 0 ? (
-            currentRecords.map((record) => {
-              const nameEntry = record.chkData?.find(
-                (chk) => chk.ChkId === "5"
-              );
-              const statusInfo = getStatusDisplay(record);
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
 
-              return (
-                <tr
-                  style={{ cursor: "pointer" }}
-                  key={record.ID}
-                  onClick={() =>
-                    navigate(`/tender/view/${record.ActivityId}`, {
-                      state: { tempId: record.TempId },
-                    })
-                  }
-                >
-                  <td>{nameEntry?.Value || "-"}</td>
-                  <td>
-                    <span className={`status-badge ${statusInfo.className}`}>
-                      {statusInfo.text}
-                    </span>
-                  </td>
-                
-                </tr>
-              );
-            })
-          ) : (
+      <div className="table-container">
+        <table className="tender-table">
+          <thead>
             <tr>
-              <td colSpan="5" className="no-records">
-                No records found
-              </td>
+              <th>Job Name</th>
+              <th>Status</th>
             </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {records.length > 0 ? (
+              records.map((record) => {
+                const nameEntry = record.chkData?.find(
+                  (chk) => chk.ChkId === "5"
+                );
+                const statusInfo = getStatusDisplay(record);
 
-    <div className="pagination">
-      <button
-        className="pagination-button"
-        disabled={page === 0}
-        onClick={() => handleChangePage(page - 1)}
-      >
-        Previous
-      </button>
-      <span className="page-info">
-        Page {page + 1} of {totalPages || 1}
-      </span>
-      <button
-        className="pagination-button"
-        disabled={page >= totalPages - 1}
-        onClick={() => handleChangePage(page + 1)}
-      >
-        Next
-      </button>
-    </div>
-  </div>
-);
+                return (
+                  <tr
+                    style={{ cursor: "pointer" }}
+                    key={record.ID || record.ActivityId}
+                    onClick={() =>
+                      navigate(`/tender/view/${record.ActivityId}`, {
+                        state: { tempId: record.TempId },
+                      })
+                    }
+                  >
+                    <td>{nameEntry?.Value || "-"}</td>
+                    <td>
+                      <span className={`status-badge ${statusInfo.className}`}>
+                        {statusInfo.text}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })
+            ) : (
+              <tr>
+                <td colSpan="2" className="no-records">
+                  No records found
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <PaginationBar
+        page={page}
+        totalPages={totalPages}
+        totalRecords={totalRecords}
+        rowsPerPage={rowsPerPage}
+        onPageChange={(newPage) => setPage(newPage)}
+        onRowsPerPageChange={(newLimit) => {
+          setRowsPerPage(newLimit);
+          setPage(0);
+        }}
+      />
+    </Box>
+  );
 }
 
 export default TenderList;

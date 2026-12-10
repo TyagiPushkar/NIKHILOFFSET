@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./MaterialList.css";
+import { SRC_BASE_URL } from "../../routes/apiClient";
 
 function EditMaterial() {
   const { state } = useLocation();
@@ -71,7 +72,7 @@ function EditMaterial() {
     try {
       // First, update text data
       const textResponse = await axios.post(
-        "https://namami-infotech.com/NIKHILOFFSET/src/menu/edit_transaction.php",
+        `${SRC_BASE_URL}/menu/edit_transaction.php`,
         {
           ActivityId: transaction.ActivityId,
           data: editedData,
@@ -96,7 +97,7 @@ function EditMaterial() {
 
         // Upload images
         const imageResponse = await axios.post(
-          "https://namami-infotech.com/NIKHILOFFSET/src/menu/add_image.php",
+          `${SRC_BASE_URL}/menu/add_image.php`,
           {
             menuId: 8, // menuId is 8 for Material Supplied
             ActivityId: transaction.ActivityId,
